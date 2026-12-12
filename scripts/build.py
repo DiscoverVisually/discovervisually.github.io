@@ -40,7 +40,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v=discovery2"><script defer src="/assets/homepage.js?v=discovery2"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -75,16 +75,30 @@ def topics():
  return '<div class="topics">'+''.join(f'<a href="{collection(j)}" style="--tone:{c}"><strong>{name} ↗</strong><img loading="lazy" src="{scene(i)}" alt=""></a>' for j,(_,name,_,i,c) in enumerate(groups))+'</div>'
 def controls(n):
  return f'<div class="controls"><button aria-label="Previous">←</button><output aria-live="polite">01 / {n:02}</output><button aria-label="Next">→</button></div>'
-def carousel(i):
- b=books[i];sample=b['samples']
- return f'''<div class="slide" {'hidden' if i!=4 else ''}><a class="stage pop{i}" href="{b['url']+('#inside' if b['preview']!='Web preview' else '')}">{spread(i,priority=i==4)}<img class="pop" src="/assets/scenes/pop{i}.webp" alt=""></a><div class="caption"><div><small>{b['audience']}</small><h3><a href="{b['url']}">{b['title']}</a></h3></div>{buy(i,'home')}</div></div>'''
 featured=[4,13,0,1,2,14]
-page('/','Illustrated books for curious kids','Explore visual history, science, stories and logic puzzles from an independent children’s publisher.',f'''
-<section class="wrap hero"><div class="intro"><small><i></i> Independent children’s publisher</small>
-<h1>Curiosity <br>looks good <br>on <em>paper.</em></h1>
+hero_pages={4:0,13:3,1:1,2:1,14:2}
+def showcase(i):
+ b=books[i]
+ src='/assets/pony-ford.webp' if i==0 else b['samples'][hero_pages[i]]
+ first=i==featured[0]
+ priority='fetchpriority="high"' if first else 'fetchpriority="low"'
+ return f'''<div class="missionSlide" {'' if first else 'hidden'} style="--tint:{b['tone']}">
+ <a class="gallery" href="{b['url']}#inside" aria-label="See inside {esc(b['title'])}"><span class="glow"></span>
+ <span class="jacket"><img {priority} src="{b['cover']}" alt=""><svg class="rays" viewBox="0 0 60 60" fill="none" stroke="#f3ab00" stroke-width="6" stroke-linecap="round"><path d="M6 22L10 3M23 27L40 8M32 44L56 40"/></svg></span>
+ <span class="folio"><img {priority} src="{src}" alt=""></span></a>
+ <div class="labelrow"><a href="{b['url']}"><small>{b['audience']}</small><h2>{esc(b['title'])}</h2></a>{buy(i,'home')}</div></div>'''
+page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore visual history, science, stories and logic puzzles from an independent children’s publisher.',f'''
+<section class="mission"><div class="wrap scene">
+<div class="missionCopy"><small><i></i> Independent children’s publisher</small>
+<h1>Screen Off.<br>Mission <em>On.<svg viewBox="0 0 170 20" aria-hidden="true"><path fill="#ffb616" d="M1 15 Q64 -7 166 7 Q172 9 166 12 Q78 8 6 20Z"/></svg></em></h1>
 <p>Illustrated books for kids who want to see how things work, travel through time and solve a good mystery.</p>
 <a class="dark" href="/books/">Explore all books <span>→</span></a></div>
-<div class="show" data-carousel>{''.join(map(carousel,featured))}{controls(6)}</div></section>
+<section class="spotlight" aria-label="Featured books" aria-roledescription="carousel">
+<div class="displayBooks">
+<svg class="routeLine" viewBox="0 0 800 440" fill="none" aria-hidden="true"><path stroke="#007884" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="5 7" d="M5 224 Q-10 5 293 57 T747 128 Q899 396 573 391 T38 315"/></svg>
+{''.join(map(showcase,featured))}</div>
+<div class="deck" hidden><button aria-label="Previous book">←</button><output aria-live="off">01 / 06</output><div id="progress"></div><button id="pause" aria-label="Pause slideshow"></button><button aria-label="Next book">→</button></div>
+</section></div></section>
 <section class="wrap block" id="collections">{heading('What do they love?','/collections/','All interests')}{topics()}</section>
 <section class="wrap block">{heading('Six to start with','/books/','All 25 books')}{grid(featured)}</section>
 <section class="feature"><div class="wrap split"><a href="{books[13]['url']}#inside">{spread(13)}</a><div><small>Inside Pompeii · History Hunters</small><h2>What’s for lunch in AD 79?</h2><p>Join Lucia in the market. How many different foods can you spot before you turn the page?</p><a class="dark" href="{books[13]['url']}#inside">Look inside Pompeii →</a></div></div></section>
