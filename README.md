@@ -1,90 +1,14 @@
-# Discover Visually
+# Discover Visually — The Open Page
 
-Production source for the Discover Visually publishing website.
+Static HTML for GitHub Pages. Edit scripts/catalog.py for the book list, edition identifiers, age ranges and sample sequences. scripts/build.py generates the published HTML, assets/catalog-data.js and sitemap. Run from the repository root with Python 3.10+ and Node 20+.
 
-## Architecture
+    python3 -B scripts/build.py
+    npm run validate
+    npm run check:commerce
+    git diff --check
+    npm run dev
 
-The site is intentionally static: HTML, CSS, JavaScript, and image assets are
-published directly by GitHub Pages. There is no React, Vite, Tailwind, Vinext,
-or generated application runtime.
+The initial six home slots are set by featured in scripts/build.py. Keep data, output, images and tests in sync. Never invent reviews or show sample pages from a different edition. Local cover files use the numerical edition key. Original full resolution spreads are used by the viewer.
+The single active CSS and JS entrypoints are assets/homepage.css and assets/homepage.js. Legacy shelf and bundle scripts are not part of this design. Test the menu, carousel, filters, links, zoom and sticky purchase bar in a browser before release. Main deploys with .github/workflows/pages.yml.
 
-The deployment publishes only:
-
-- `index.html`
-- `favicon.svg`
-- `robots.txt` and `sitemap.xml`
-- `assets/`
-- `books/`
-- `collections/`
-- `about/` and `privacy/`
-- `404.html`
-
-## Key files
-
-- `index.html` — homepage and its active asset references
-- `assets/homepage.css` — the single active homepage style bundle
-- `assets/homepage.js` — the single active homepage interaction bundle
-- `assets/christian-collection-E1.css` / `.js` — isolated Christian category layer
-- `assets/` — shared editorial imagery
-- `books/` — public book detail pages and book covers
-- `collections/` — public category pages
-- `assets/catalog-data.js` — shared book, collection, status and audience data
-- `assets/site-shell.css` / `.js` — shared publishing-house navigation and footer
-- `scripts/validate-site.mjs` — checks publish roots, local references, and
-  unresolved placeholders
-- `.github/workflows/pages.yml` — production deployment
-
-## Validate
-
-```bash
-npm run validate
-```
-
-The validator requires Node.js only; there are no package dependencies.
-
-## Local preview
-
-```bash
-npm run dev
-```
-
-The preview server also requires Node.js only and serves the static site on
-port 4173 by default.
-
-## Mobile commerce
-
-The mobile Living Shelf shows at most five covers while keeping all catalogue titles
-available through swipe, arrows and title navigation. At widths up to 700px the
-centre cover uses `clamp(320px, 82vw, 360px)`, with 68% and 46% book heights for
-its two receding neighbours on each side. CSS and WebGL use the same arrangement;
-WebGL frames the selected cover independently of viewport aspect ratio.
-Run `npm run check:mobile-shelf` for CPU camera, visibility and interaction bounds
-checks. Real GPU rendering and physical mobile browser QA remain separate checks.
-
-The active book pages use factual content evidence and real interior illustrations.
-Do not publish star ratings, reader quotes, review totals or bestseller claims without a verifiable source.
-`assets/book-commerce.js` owns the mobile purchase bar and shelf sample enlargement.
-The bar follows the actual Amazon CTA visibility, respects safe areas, and hides for dialogs,
-mobile menus, keyboards and the visible final purchase CTA.
-
-After changing a shared book style, run `npm run build:book-styles` to regenerate
-`assets/book-detail.css`. This bundles the active template styles in their original order.
-Run `npm run check:commerce` and `npm run validate` before deployment.
-Original spreads stay available for full-size viewing; the responsive variants are listed
-in `assets/mobile-images.json`.
-
-`assets/commerce-metrics.js` records anonymous counters within the current browser session:
-`book_view`, `book_select`, `sample_open`, `sample_browse`, and `amazon_click`, with book and
-placement. It creates no cookies, visitor identifiers or network requests. Inspect counters
-with `DVCommerceMetrics.snapshot()` in a normal developer console, or subscribe via
-`DVCommerceMetrics.subscribe(handler)`. Central reporting requires an explicitly configured
-analytics collector; no collector or sales attribution is configured by this change.
-
-## Battleships: Pacific War
-
-The page mirrors the Pompeii template, using `battleships-product.js` to supply
-real spreads to the shared viewer and `battleships-pacific-war.css` for its Navy palette.
-Unedited supplied images are preserved in `assets/battleships/originals/`; the
-full-size WebP images retain the complete source canvas. Responsive widths are
-registered in `assets/mobile-images.json`. The supplied set contains five distinct
-spreads; no Pearl Harbor or Checkpoint 3 sample was supplied.
+Anonymous browser session counters can be inspected with DVCommerceMetrics.snapshot(). The dv:commerce event includes placement, book ID and action. No external analytics collector is configured. The newsletter uses FormSubmit.

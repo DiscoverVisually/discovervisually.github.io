@@ -1,107 +1,124 @@
-/* Homepage entrypoint. Reuse the catalogue's physical shelf and cinematic reader. */
-(async () => {
-  const menu=document.querySelector('[data-menu-button]'),nav=document.querySelector('[data-navigation]');
-  function closeMenu(){menu.setAttribute('aria-expanded','false');nav.removeAttribute('data-open');document.documentElement.style.overflow='';}
-  menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.toggleAttribute('data-open',open);document.documentElement.style.overflow=open?'hidden':'';});
-  nav.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
-  window.addEventListener('resize',()=>{if(innerWidth>800)closeMenu();});
-  const explore=document.querySelector('.nav-explore');
-  document.addEventListener('click',event=>{if(explore.open&&!explore.contains(event.target))explore.open=false;});
-
-  const shelf=document.querySelector('[data-living-shelf]');
-  const desktop=matchMedia('(min-width:1051px)'),motion=matchMedia('(prefers-reduced-motion:reduce)');
-  const giftDialog=document.querySelector('[data-gift-dialog]');
-  let giftTrigger=null,giftOverflow='';
-  document.querySelectorAll('[data-gift-open]').forEach(trigger=>trigger.addEventListener('click',event=>{
-    event.preventDefault();if(giftDialog.open)return;
-    closeMenu();giftTrigger=trigger;giftOverflow=document.documentElement.style.overflow;
-    giftDialog.showModal();document.documentElement.style.overflow='hidden';
-  }));
-  document.querySelector('[data-gift-close]').addEventListener('click',()=>giftDialog.close());
-  document.querySelector('[data-gift-done]').addEventListener('click',()=>{giftDialog.close();shelf.classList.add('shelf-engaged');requestAnimationFrame(()=>shelf.querySelector('[data-shelf-camera]').focus({preventScroll:true}));});
-  giftDialog.addEventListener('click',event=>{if(event.target===giftDialog){const r=giftDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)giftDialog.close();}});
-  giftDialog.addEventListener('close',()=>{document.documentElement.style.overflow=giftOverflow;giftTrigger?.focus({preventScroll:true});});
-  shelf.addEventListener('pointerdown',()=>shelf.classList.add('shelf-engaged'),{passive:true});
-  shelf.addEventListener('keydown',()=>shelf.classList.add('shelf-engaged'));
-  shelf.addEventListener('shelfchange',()=>{if(document.activeElement?.closest('[data-living-shelf]')||giftDialog.open)shelf.classList.add('shelf-engaged');});
-
-  try {
-    await Promise.all([import('./catalog-data.js?v=20261110reedition'),import('./shelf-stories.js?v=20261110reedition'),import('./book-opening.js?v=20260930motion3')]);
-    await import('./catalog-pages.js?v=20261019battleships');
-    await Promise.all([import('./shelf-experience.js?v=20261004desktop'),import('./commerce-metrics.js?v=20261001mobile1'),import('./book-commerce.js?v=20261001mobile1')]);
-  } catch(error) {
-    shelf.classList.add('shelf-init-failed');
-    shelf.querySelector('.shelf-scene-loading').textContent='Explore every title in our complete catalogue below.';
-    console.warn('Homepage shelf could not initialize:',error.message);
+/* Anonymous session counters. No cookies, identifiers or network requests.
+   A configured analytics provider can subscribe to dv:commerce events. */
+(() => {
+  if (window.DVCommerceMetrics) return;
+  const key = 'dv-commerce-session-v1';
+  let counts = {};
+  try { counts = JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) {}
+  function track(event, book, placement, extra = {}) {
+    if (!book?.id) return;
+    const detail = { event, book: book.id, placement, ...extra };
+    const counter = [event, book.id, placement].join(':');
+    counts[counter] = (counts[counter] || 0) + 1;
+    try { sessionStorage.setItem(key, JSON.stringify(counts)); } catch (_) {}
+    window.dispatchEvent(new CustomEvent('dv:commerce', { detail }));
   }
-
-  if(location.hash==='#shelf-gift')document.querySelector('[data-gift-open]').click();
-  const books=window.DV_BOOKS||[];
-  const tabs=[...document.querySelectorAll('[data-home-preview]')];
-  const previews={
-    "battleships-pacific-war":{image:"/assets/battleships-code-name-af.webp",width:2048,height:1546,alt:"Code Name AF — historical briefing and Battleships puzzle",kicker:"WWII Pacific · Ages 8–12",title:"A secret code. A hidden fleet. Your next mission."},
-    'cut-open':{image:'/assets/cut-open-jet-engine.webp',width:1800,height:1165,alt:'Illustrated cutaway of a jet engine from CUT OPEN!',kicker:'Engineering · Ages 8+',title:'A jet engine, explained from the inside.'},
-    'new-york-city':{image:'/assets/nyc-hudson.webp',width:2048,height:1335,alt:'Illustrated spread showing Hudson arriving in New York Harbor',kicker:'Cities through time · Ages 10+',title:'Before the skyscrapers, a world of possibility.'},
-    'pompeii':{image:'/assets/pompeii-interior-street.webp',width:1400,height:933,alt:'Illustrated Roman street from Pompeii: The Last Day',kicker:'History Hunters · Ages 8–12',title:'Walk the streets of a living Roman city.'}
+  window.DVCommerceMetrics = {
+    track,
+    snapshot: () => ({ ...counts }),
+    subscribe(listener) {
+      const handler = event => listener(event.detail);
+      window.addEventListener('dv:commerce', handler);
+      return () => window.removeEventListener('dv:commerce', handler);
+    }
   };
-  function orientTabs(){document.querySelector('.home-preview-tabs').setAttribute('aria-orientation',innerWidth>800?'vertical':'horizontal');}
-  orientTabs();window.addEventListener('resize',orientTabs);
-  let previewVersion=0;
-  async function selectPreview(tab,focus=false){
-    const data=previews[tab.dataset.homePreview],book=books.find(item=>item.id===tab.dataset.homePreview);if(!book)return;
-    const token=++previewVersion;
-    tabs.forEach(item=>{const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;});
-    document.querySelector('#home-preview-panel').setAttribute('aria-labelledby',tab.id);
-    if(focus)tab.focus();
-    const sourceSet=data.image.replace(/\.webp$/,'.640.webp')+' 640w, '+data.image.replace(/\.webp$/,'.960.webp')+' 960w, '+data.image+' '+data.width+'w';
-    const image=new Image();image.srcset=sourceSet;image.sizes='(max-width:700px) 100vw, 85vw';image.src=data.image;
-    try{await image.decode();}catch(_){if(token===previewVersion)document.querySelector('[data-home-preview-title]').textContent='Explore the book to see its illustrated pages.';return;}
-    if(token!==previewVersion)return;
-    const spread=document.querySelector('[data-home-spread]');spread.src=data.image;spread.srcset=sourceSet;spread.alt=data.alt;spread.width=data.width;spread.height=data.height;
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){spread.getAnimations().forEach(animation=>animation.cancel());spread.animate([{opacity:.65},{opacity:1}],{duration:360,easing:'ease-out'});}
-    document.querySelector('[data-home-preview-kicker]').textContent=data.kicker;
-    document.querySelector('[data-home-preview-title]').textContent=data.title;
-    document.querySelector('#home-preview-panel').dataset.bookId=book.id;
-    document.querySelector('[data-home-preview-amazon]').href=book.amazon;
-    const link=document.querySelector('[data-home-preview-link]');link.href=book.url;link.innerHTML='Explore '+(book.id==='new-york-city'?'New York City':book.shortTitle)+' <b aria-hidden="true">↗</b>';
-    const art=document.querySelector('[data-home-spread-link]');art.href=book.url+'#inside';art.setAttribute('aria-label','Explore the illustrated pages inside '+book.title);
+  const one = (selector, root=document) => root.querySelector(selector);
+  const all = (selector, root=document) => [...root.querySelectorAll(selector)];
+  const params = new URLSearchParams(location.search);
+  const menu = one('#menu'), nav = one('nav');
+  function toggle(open) {
+    menu.setAttribute('aria-expanded',String(open));
+    nav.classList.toggle('open',open);
+    menu.textContent=open?'✕':'☰';
   }
-  tabs.forEach((tab,index)=>{
-    tab.addEventListener('click',()=>selectPreview(tab));
-    tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1)+tabs.length)%tabs.length;selectPreview(tabs[next],true);});
+  menu.onclick=()=>toggle(!nav.classList.contains('open'));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && nav.classList.contains('open')){toggle(false);menu.focus()}
   });
-  function matchCopy(){
-    const state=window.DVShelf?.getState();if(!state)return;
-    document.querySelector('[data-home-match]').textContent=state.gift||state.age!=='all'
-      ? state.visible.length?(state.visible.length===1?'One book fits':'These '+state.visible.length+' books fit')+' your reader. Explore '+state.book.shortTitle+' on the shelf.':'No match yet. Try another reader age or show all books.'
-      : 'Choose who you’re shopping for. We’ll help you find their book.';
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('header')) toggle(false);
+    const link=e.target.closest('a[data-id]');
+    if(link)track('amazon_click',link.dataset,link.dataset.place,{path:location.pathname});
+  });
+  const detail=one('.detail');
+  if(detail){
+    const bar=one('aside'), mobile=matchMedia('(max-width:820px)');
+    track('book_view',{id:detail.dataset.bookId},'detail');
+    const sync=()=>{
+      bar.hidden=!mobile.matches || !!one('dialog[open],nav.open') ||
+        all('.lead .buy,.finish .buy').some(el=>{
+          const rect=el.getBoundingClientRect();
+          return rect.top<innerHeight && rect.bottom>0;
+        });
+    };
+    addEventListener('scroll',sync,{passive:true});
+    addEventListener('resize',sync);
+    addEventListener('pageshow',sync);
+    for(const node of [nav,one('dialog')]) new MutationObserver(sync).observe(node,{attributes:true});
+    sync();
   }
-  shelf.addEventListener('shelfchange',matchCopy);matchCopy();
-
-  // One gentle paper movement joins the second act to the visitor's scroll.
-  const spreadObject=document.querySelector('.home-spread-link');let scrollFrame=0;
-  const updatePaper=()=>{scrollFrame=0;if(!desktop.matches||motion.matches){spreadObject.style.removeProperty('--home-spread-tilt');return;}
-    const bounds=spreadObject.getBoundingClientRect();
-    if(bounds.bottom<0||bounds.top>innerHeight)return;
-    const progress=Math.max(0,Math.min(1,(innerHeight-bounds.top)/(innerHeight*.65)));
-    spreadObject.style.setProperty('--home-spread-tilt',((1-progress)*12).toFixed(2));
-  };
-  const schedulePaper=()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updatePaper);};
-  window.addEventListener('scroll',schedulePaper,{passive:true});window.addEventListener('resize',schedulePaper);motion.addEventListener('change',schedulePaper);schedulePaper();
-
-  // Contextual hover labels leave text and navigation using the native cursor.
-  const pointer=document.createElement('span');pointer.className='home-pointer';pointer.setAttribute('aria-hidden','true');document.body.append(pointer);
-  const fine=matchMedia('(hover:hover) and (pointer:fine)');
-  document.addEventListener('pointermove',event=>{
-    const target=event.target.closest('.shelf-active-hit,.shelf-book.is-active,.home-spread-link,.home-feature-art');
-    const visible=!!target&&desktop.matches&&fine.matches&&!motion.matches&&!document.querySelector('dialog[open]');
-    pointer.classList.toggle('is-visible',visible);
-    if(!visible)return;
-    pointer.textContent=target.matches('.home-spread-link')?'Look inside':target.matches('.home-feature-art')?'Enter New York':'Explore';
-    pointer.style.transform='translate('+Math.min(innerWidth-140,event.clientX+18)+'px,'+Math.min(innerHeight-60,event.clientY+18)+'px)';
-  },{passive:true});
-  const hidePointer=()=>pointer.classList.remove('is-visible');
-  document.addEventListener('pointerleave',hidePointer);window.addEventListener('scroll',hidePointer,{passive:true});motion.addEventListener('change',hidePointer);desktop.addEventListener('change',hidePointer);
-
+  for(const root of all('[data-carousel]')){
+    const slides=all('.slide',root);
+    const dialog=one('dialog',root), pan=one('.pan',root), zoom=one('[aria-label="Zoom"]',root);
+    let pos=0;
+    function magnify(yes){
+      pan.classList.toggle('zoom',yes);
+      zoom.textContent=yes?'Zoom −':'Zoom +';
+      pan.scrollTop=0;pan.scrollLeft=0;
+    }
+    function show(delta){
+      pos=(pos+slides.length+delta)%slides.length;
+      slides.forEach((s,i)=>s.hidden=i!==pos);
+      for(const counter of all('output',root))counter.textContent=String(pos+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+      if(dialog){
+        magnify(false);
+        one('img',pan).src=slides[pos].href;
+        track(delta?'sample_browse':'sample_open',{id:detail.dataset.bookId},'reader',{page:pos+1});
+      }else track('book_select',one('.buy',slides[pos]).dataset,'home');
+    }
+    for(const button of all('.controls button',root)) button.onclick=()=>show(button.getAttribute('aria-label')==='Next'?1:-1);
+    root.addEventListener('keydown',e=>{
+      if(pan?.classList.contains('zoom'))return;
+      if(['ArrowRight','ArrowLeft'].includes(e.key)){
+        e.preventDefault();
+        const focus=e.target.closest('.slide');
+        show(e.key==='ArrowRight'?1:-1);
+        if(focus) (one('a',slides[pos])||slides[pos]).focus({preventScroll:true});
+      }
+    });
+    let start;
+    root.addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
+    root.addEventListener('touchend',e=>{
+      if(!start||pan?.classList.contains('zoom'))return;
+      const end=e.changedTouches[0], dx=end.clientX-start.clientX;
+      if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(end.clientY-start.clientY)) show(dx<0?1:-1);
+      start=null;
+    });
+    if(dialog){
+      slides.forEach(a=>a.onclick=e=>{e.preventDefault();dialog.showModal();show(0)});
+      one('[aria-label="Close"]',dialog).onclick=()=>dialog.close();
+      dialog.onclose=()=>slides[pos].focus({preventScroll:true});
+      zoom.onclick=()=>magnify(!pan.classList.contains('zoom'));
+    }
+  }
+  const filters=one('#filters');
+  if(filters){
+    const age=one('#age'),interest=one('#interest'),query=one('#query'),out=one('output',filters);
+    if(params.has('gift')&&one('#catalog'))one('#catalog').textContent='Find a gift';
+    const cards=all('.card');
+    function update(){
+      let total=0;
+      for(const c of cards){
+        const {group,search,age:range}=c.dataset;
+        const [low,high=17]=range.replace('+','').split('–').map(Number);
+        const fits=!age.value || age.value===range || (+age.value>=low && +age.value<=high);
+        c.hidden=!(fits && group.includes(interest.value) && search.includes(query.value.trim().toLowerCase()));
+        if(!c.hidden)total++;
+      }
+      out.textContent=total?total+(total===1?' book':' books'):'No matches. Try another age or reset filters.';
+    }
+    filters.hidden=false;filters.oninput=update;filters.onreset=()=>requestAnimationFrame(update);
+    filters.onsubmit=e=>e.preventDefault();addEventListener('pageshow',update);update();
+  }
+  if(params.get('joined')==='1'&&one('.prose form'))one('.prose form').replaceWith('Thank you for joining the reader list.');
 })();
