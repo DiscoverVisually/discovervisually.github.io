@@ -1,5 +1,9 @@
 window.DV_BOOKS = [
   {
+    "num": 4,
+    "preview": "Sample pages",
+    "tone": "#ffda67",
+    "tags": "machines trucks engines engineering steam watch mechanics stem how things work trains",
     "id": "cut-open",
     "url": "/books/cut-open.html",
     "amazon": "https://www.amazon.com/dp/B0HR2QBGD2",
@@ -27,6 +31,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 84 pages"
   },
   {
+    "num": 13,
+    "preview": "Sample pages",
+    "tone": "#ffb896",
+    "tags": "volcano eruption pompeii vesuvius romans ancient rome archaeology",
     "id": "pompeii-the-last-day",
     "url": "/books/pompeii-the-last-day.html",
     "amazon": "https://www.amazon.com/dp/B0H6NMNL53",
@@ -53,6 +61,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 72 pages"
   },
   {
+    "num": 0,
+    "preview": "Illustration gallery",
+    "tone": "#dac1f5",
+    "tags": "horses pony girl ponies adventure wild west riders mail cowgirl",
     "id": "the-girl-who-rode-the-pony-express",
     "url": "/books/the-girl-who-rode-the-pony-express.html",
     "amazon": "https://www.amazon.com/dp/B0HVPWT3YK",
@@ -68,11 +80,18 @@ window.DV_BOOKS = [
       "Follow a message west in 1861.",
       "Discover the real Pony Express behind the story."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/0-0.webp",
+      "/assets/studio/0-1.webp"
+    ],
     "author": "Cole Walker",
     "format": "Paperback · 80 pages"
   },
   {
+    "num": 1,
+    "preview": "Sample pages",
+    "tone": "#ffc8d4",
+    "tags": "horses pony ponies animal detective sudoku farm horse ranch",
     "id": "sudowho-horse-ranch",
     "url": "/books/sudowho-horse-ranch.html",
     "amazon": "https://www.amazon.com/dp/B0HV8D9MPR",
@@ -97,6 +116,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 2,
+    "preview": "Sample pages",
+    "tone": "#d7b681",
+    "tags": "ww2 wwii world war 2 history engineering transport",
     "id": "cut-open-world-war-ii",
     "url": "/books/cut-open-world-war-ii.html",
     "amazon": "https://www.amazon.com/dp/B0HTVN9DNS",
@@ -121,6 +144,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 80 pages"
   },
   {
+    "num": 14,
+    "preview": "Sample pages",
+    "tone": "#91c7fa",
+    "tags": "ships ww2 wwii world war 2 puzzle grids battleship logic naval pacific ocean",
     "id": "battleships-puzzle-missions-pacific-war",
     "url": "/books/battleships-puzzle-missions-pacific-war.html",
     "amazon": "https://www.amazon.com/dp/B0HN7GZY3Z",
@@ -147,6 +174,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 76 pages"
   },
   {
+    "num": 6,
+    "preview": "Illustration gallery",
+    "tone": "#ffb063",
+    "tags": "greeks greece mythology spartans ancient school",
     "id": "sparta",
     "url": "/books/sparta.html",
     "amazon": "https://www.amazon.com/dp/B0HTC5FB51",
@@ -162,11 +193,18 @@ window.DV_BOOKS = [
       "Explore the narrow pass at Thermopylae.",
       "Meet Leonidas through the eyes of a child."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/6-0.webp",
+      "/assets/studio/6-1.webp"
+    ],
     "author": "Cole Walker",
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 9,
+    "preview": "Web preview",
+    "tone": "#d1bea5",
+    "tags": "greeks greece battle ancient maps",
     "id": "alexander-the-great",
     "url": "/books/alexander-the-great.html",
     "amazon": "https://www.amazon.com/dp/B0HLZYFSQY",
@@ -182,11 +220,18 @@ window.DV_BOOKS = [
       "Compare maps of famous encounters.",
       "Follow a story across continents."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/9-0.webp",
+      "/assets/studio/9-1.webp"
+    ],
     "author": "Cole Walker",
     "format": "Paperback · 72 pages"
   },
   {
+    "num": 12,
+    "preview": "Sample pages",
+    "tone": "#a9bfcc",
+    "tags": "detective escape prison mystery island",
     "id": "i-worked-at-alcatraz",
     "url": "/books/i-worked-at-alcatraz.html",
     "amazon": "https://www.amazon.com/dp/B0HJ6VYTRK",
@@ -212,6 +257,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 84 pages"
   },
   {
+    "num": 33,
+    "preview": "Sample pages",
+    "tone": "#ffb896",
+    "tags": "american presidents usa civil war",
     "id": "i-worked-for-abraham-lincoln",
     "url": "/books/i-worked-for-abraham-lincoln.html",
     "amazon": "https://www.amazon.com/dp/B0HHJYQD5P",
@@ -238,6 +287,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 82 pages"
   },
   {
+    "num": 34,
+    "preview": "Sample pages",
+    "tone": "#a8c6da",
+    "tags": "aviation planes disaster airship zeppelin",
     "id": "hindenburg-the-final-flight",
     "url": "/books/hindenburg-the-final-flight.html",
     "amazon": "https://www.amazon.com/dp/B0HH7K5L5L",
@@ -263,6 +316,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 80 pages"
   },
   {
+    "num": 20,
+    "preview": "Web preview",
+    "tone": "#9bc4ea",
+    "tags": "pilgrim thanksgiving ocean ship american history decisions adventure",
     "id": "mayflower",
     "url": "/books/mayflower.html",
     "amazon": "https://www.amazon.com/dp/B0HNTCBWFC",
@@ -278,11 +335,18 @@ window.DV_BOOKS = [
       "Explore life in the Wampanoag world.",
       "Return to a decision and try another route."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/20-0.webp",
+      "/assets/studio/20-1.webp"
+    ],
     "author": "Cole Walker",
     "format": "Paperback · 136 pages"
   },
   {
+    "num": 90,
+    "preview": "Web preview",
+    "tone": "#fba296",
+    "tags": "romans funny soldiers ancient rome kindle ebook",
     "id": "you-but-roman",
     "url": "/books/you-but-roman.html",
     "amazon": "https://www.amazon.com/dp/B0HPCJBLZG",
@@ -298,11 +362,18 @@ window.DV_BOOKS = [
       "Count down the days with an ordinary soldier.",
       "Find out why a longer calendar is bad news."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/90-0.webp",
+      "/assets/studio/90-1.webp"
+    ],
     "author": "Cole Walker",
     "format": "Kindle eBook"
   },
   {
+    "num": 3,
+    "preview": "Web preview",
+    "tone": "#ffbccc",
+    "tags": "animals kitten detective sudoku cats hotel",
     "id": "sudowho-cat-hotel",
     "url": "/books/sudowho-cat-hotel.html",
     "amazon": "https://www.amazon.com/dp/B0HS453B7C",
@@ -318,11 +389,18 @@ window.DV_BOOKS = [
       "Investigate the missing left socks.",
       "Match every guest to the right room."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/3-0.webp",
+      "/assets/studio/3-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 7,
+    "preview": "Web preview",
+    "tone": "#ffbccc",
+    "tags": "greek mythology gods detective sudoku ancient",
     "id": "sudowho-greek-myths",
     "url": "/books/sudowho-greek-myths.html",
     "amazon": "https://www.amazon.com/dp/B0HSVT7BR9",
@@ -338,11 +416,18 @@ window.DV_BOOKS = [
       "Revisit the story of Pandora’s jar.",
       "Use picture clues to solve each grid."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/7-0.webp",
+      "/assets/studio/7-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 8,
+    "preview": "Web preview",
+    "tone": "#bfd3fc",
+    "tags": "bible stories christian detective sudoku",
     "id": "sudowho-bible",
     "url": "/books/sudowho-bible.html",
     "amazon": "https://www.amazon.com/dp/B0HSP2NV9H",
@@ -358,11 +443,18 @@ window.DV_BOOKS = [
       "Look for the person who climbed a tree.",
       "Match characters to spaces using logic."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/8-0.webp",
+      "/assets/studio/8-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 11,
+    "preview": "Sample pages",
+    "tone": "#76d4ba",
+    "tags": "animal badger detective animals sudoku",
     "id": "sudowho-animal",
     "url": "/books/sudowho-animal.html",
     "amazon": "https://www.amazon.com/dp/B0HRSFGDTC",
@@ -387,6 +479,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 72 pages"
   },
   {
+    "num": 28,
+    "preview": "Sample pages",
+    "tone": "#91c3ef",
+    "tags": "usa skyscrapers cities map travel manhattan",
     "id": "new-york-city-through-time",
     "url": "/books/new-york-city-through-time.html",
     "amazon": "https://www.amazon.com/dp/B0HL97WJ5C",
@@ -413,6 +509,10 @@ window.DV_BOOKS = [
     "format": "Paperback · 74 pages"
   },
   {
+    "num": 16,
+    "preview": "Illustration gallery",
+    "tone": "#a4dacc",
+    "tags": "volcano geysers national parks animals bison road trip nature travel wildlife",
     "id": "mission-yellowstone",
     "url": "/books/mission-yellowstone.html",
     "amazon": "https://www.amazon.com/dp/B0HQX42421",
@@ -428,11 +528,18 @@ window.DV_BOOKS = [
       "Investigate the park’s geysers.",
       "Earn points as you finish activities."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/16-0.webp",
+      "/assets/studio/16-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 80 pages"
   },
   {
+    "num": 64,
+    "preview": "Web preview",
+    "tone": "#abdbad",
+    "tags": "forest hedgehog animals nature bedtime",
     "id": "pippin",
     "url": "/books/pippin.html",
     "amazon": "https://www.amazon.com/dp/B0GT8K1FF5",
@@ -448,11 +555,18 @@ window.DV_BOOKS = [
       "Watch Pippin make a hasty decision.",
       "Collect animal facts as you read together."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/64-0.webp",
+      "/assets/studio/64-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 40 pages"
   },
   {
+    "num": 58,
+    "preview": "Web preview",
+    "tone": "#ffc79e",
+    "tags": "witch fairy tales story fantasy bakery",
     "id": "hansel-and-gretel",
     "url": "/books/hansel-and-gretel.html",
     "amazon": "https://www.amazon.com/dp/B0GXWL79MG",
@@ -468,11 +582,18 @@ window.DV_BOOKS = [
       "Revisit a familiar fairy tale.",
       "Decide whose story you believe."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/58-0.webp",
+      "/assets/studio/58-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 60 pages"
   },
   {
+    "num": 62,
+    "preview": "Web preview",
+    "tone": "#add6fa",
+    "tags": "drawing kawaii art doodles chibi crafts",
     "id": "5-drawing-worlds",
     "url": "/books/5-drawing-worlds.html",
     "amazon": "https://www.amazon.com/dp/B0GXDDF92V",
@@ -488,11 +609,18 @@ window.DV_BOOKS = [
       "Build shapes using pixel art.",
       "Play with doodles and pop art."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/62-0.webp",
+      "/assets/studio/62-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 62 pages"
   },
   {
+    "num": 68,
+    "preview": "Web preview",
+    "tone": "#f3ce88",
+    "tags": "math maths grade 2 blocks addition subtraction",
     "id": "math-workbook-grade-2",
     "url": "/books/math-workbook-grade-2.html",
     "amazon": "https://www.amazon.com/dp/B0GTL8TGZX",
@@ -508,11 +636,18 @@ window.DV_BOOKS = [
       "Practice subtraction through play.",
       "Explore how place value works."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/68-0.webp",
+      "/assets/studio/68-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 64 pages"
   },
   {
+    "num": 42,
+    "preview": "Web preview",
+    "tone": "#f491bc",
+    "tags": "finance money teens scams",
     "id": "money-myths",
     "url": "/books/money-myths.html",
     "amazon": "https://www.amazon.com/dp/B0H378Y434",
@@ -528,11 +663,18 @@ window.DV_BOOKS = [
       "Question online promises of easy money.",
       "Compare the price now with the total later."
     ],
-    "samples": [],
+    "samples": [
+      "/assets/studio/42-0.webp",
+      "/assets/studio/42-1.webp"
+    ],
     "author": "Discover Visually",
     "format": "Paperback · 72 pages"
   },
   {
+    "num": 43,
+    "preview": "Sample pages",
+    "tone": "#e3ceac",
+    "tags": "romance dragons fantasy adult romantasy",
     "id": "the-ultimate-romantasy-yearbook",
     "url": "/books/the-ultimate-romantasy-yearbook.html",
     "amazon": "https://www.amazon.com/dp/B0H517L61P",

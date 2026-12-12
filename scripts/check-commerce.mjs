@@ -35,3 +35,11 @@ for(const root of ['books','collections','.']){
  }
 }
 console.log('Verified unique catalogue, all edition links, product purchase placements, covers, spreads and feature selection.');
+for(const b of books){
+ assert(b.samples.length>=2,b.id);
+ assert(['Sample pages','Illustration gallery','Web preview'].includes(b.preview));
+ assert.equal(b.preview==='Sample pages',b.samples.every(src=>!src.includes('/studio/')),b.id);
+ for(const path of ['scenes/'+b.num+'.webp','shares/'+b.num+'.jpg'])assert(fs.statSync('assets/'+path).size>0);
+ assert(read('.'+b.url).includes('/assets/shares/'+b.num+'.jpg'));
+}
+for(const id of ['shelfmode','gridmode','surprise','wizard','discovery'])assert(grid.includes('id="'+id+'"'));
