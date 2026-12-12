@@ -18,3 +18,7 @@ Anonymous browser session counters can be inspected with DVCommerceMetrics.snaps
 The catalogue at /books/ has a carousel and grid. The browser stores favourite IDs and the layout preference locally. /books/?saved=1 shows favourites and /books/?gift=1 runs the three-question gift finder. The page history retains filters and carousel position. Use /books/?book=slug to select a book on a fresh carousel.
 
 Edit scripts/experience.py for themes, synonyms, activities and preview information. Use assets/scenes for decorative illustrations and assets/shares for social cards. Only verified edition spreads should use the Sample pages label. Illustration galleries and original Web previews live in assets/studio. Replace these with full spreads when the relevant final edition becomes available. Check the mobile single-page split and desktop spread before publishing.
+
+## Book page search and editorial checks
+
+Edit scripts/reader_guides.txt to change a book’s search title, summary, family reading prompt, questions and three related titles. Match the numeric key in scripts/catalog.py. Review the content against the current edition whenever its ASIN changes. Keep sample captions in scripts/reader_guides.py in the same order as the images. The build renders visible answers in native HTML disclosures and generates Book and BreadcrumbList JSON-LD from the same catalogue. Run npm run check:commerce after rebuilding to check links, preview counts, guide uniqueness and metadata.

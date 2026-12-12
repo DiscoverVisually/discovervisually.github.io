@@ -43,3 +43,28 @@ for(const b of books){
  assert(read('.'+b.url).includes('/assets/shares/'+b.num+'.jpg'));
 }
 for(const id of ['shelfmode','gridmode','surprise','wizard','discovery'])assert(grid.includes('id="'+id+'"'));
+const descriptions=new Set(), titles=new Set(), questions=new Set();
+for (const b of books) {
+ const html=read('.'+b.url);
+ const [book,trail]=Array.from(html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g), m=>JSON.parse(m[1]));
+ assert.equal(book['@type'],'Book');
+ assert.equal(book.name,b.title);
+ assert.equal(book.sameAs,b.amazon);
+ assert.equal(book.identifier.value,b.amazon.split('/').pop());
+ assert.equal(book.bookFormat.endsWith('EBook'),b.format.startsWith('Kindle'));
+ assert.equal(book.numberOfPages,Number(b.format.match(/(\d+) pages/)?.[1])||undefined);
+ assert.equal(trail['@type'],'BreadcrumbList');
+ assert.equal(trail.itemListElement.at(-1).item,book.url);
+ for(const crumb of trail.itemListElement){
+   const path=new URL(crumb.item).pathname;
+   assert(fs.existsSync('.'+path+(path.endsWith('/')?'index.html':'')),path);
+ }
+ assert.equal((html.match(/class="sampleTitle"/g)||[]).length,b.samples.length);
+ const faq=Array.from(html.matchAll(/<summary>([^<]+)<\/summary><p>([^<]+)<\/p>/g));
+ assert(faq.length>=3,b.id);
+ for(const [,q,a] of faq){assert(!questions.has(q),q);questions.add(q);assert(a.length>50,q)}
+ descriptions.add(book.description);titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
+}
+assert.equal(descriptions.size,books.length);
+assert.equal(titles.size,books.length);
+console.log('Verified '+books.length+' unique book guides, Book and BreadcrumbList metadata, sample captions and '+questions.size+' individual FAQ answers.');

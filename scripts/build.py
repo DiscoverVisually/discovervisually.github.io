@@ -1,3 +1,4 @@
+from reader_guides import guides, captions, schema
 from experience import *
 from catalog import editions, stories, groups, samples, tones
 from html import escape as esc
@@ -31,8 +32,11 @@ def page(url,title,desc,body,pic=4,detail=False):
  path.parent.mkdir(exist_ok=True,parents=True)
  extra=''
  if detail:
-  data={'@context':'https://schema.org','@type':'Book','name':b['title'],'author':[{'@type':'Person' if a=='Cole Walker' else 'Organization','name':a} for a in b['author'].split(' & ')],'image':base+b['cover'],'url':base+url,'sameAs':b['amazon'],'description':desc,'inLanguage':'en'}
-  extra='<script type="application/ld+json">'+json.dumps(data)+'</script>'
+  category_id=int(b['categories'][0])
+  category=(groups[category_id][1],collection(category_id))
+  for data in schema(b,base,category,seriesurl(b['series'])):
+   extra+='<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
+  extra+=f'<meta property="og:type" content="book"><meta property="og:image:alt" content="{esc(b["title"])} by {esc(b["author"])}"><meta name="robots" content="max-image-preview:large">'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
  path.write_text(f'''<!doctype html>
@@ -40,7 +44,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"read1" if detail else "mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"read1" if detail else "mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -61,13 +65,13 @@ def spread(i,k=0,priority=False):
  variant=src.replace('.webp','.960.webp')
  responsive=f' srcset="{variant} 960w, {src} 1800w" sizes="(max-width:820px) 90vw, 52vw"' if priority and Path('.'+variant).exists() else ''
  loading='fetchpriority="high"' if priority else 'loading="lazy"'
- return f'''<span class="spread"><img {loading}{responsive} src="{src}" alt="{esc(b['title'])}, sample {k+1}"></span>'''
+ return f'''<span class="spread"><img {loading}{responsive} src="{src}" alt="{esc(b['title'])} — {esc(captions[i].split('|')[k])}"></span>'''
 def card(i,related=False):
  b=books[i];color=tones.get(i,groups[int(b['categories'][0])][-1])
  return f'''<article class="card" data-num="{i}" data-age="{b['age']}" data-group="{b['categories']}" data-search="{esc((b['title']+' '+b['series']+' '+b['author']+' '+b['description']).lower())}">
  {save(i)}<a href="{b['url']}"><div class="well" style="--tone:{color}"><span class="book">{img(i)}</span></div>
  <small>{b['audience']} · {b['format'].split(' ·')[0]}</small><h3>{b['title']}</h3></a>
- {'' if related else '<p>'+b['description']+'</p>'+buy(i,'grid')}
+ <p>{esc(b['description'])}</p>{'' if related else buy(i,'grid')}
  <a class="more" href="{b['url']+('#inside' if b['samples'] and not related else '')}">{('Look inside' if b['preview']=='Sample pages' else 'Preview') if not related else 'Explore book'} →</a></article>'''
 def grid(ids,related=False):return '<div class="grid">'+''.join(card(i,related) for i in ids)+'</div>'
 def heading(name,link,label):return f'<div class="sectionhead"><h2>{name}</h2><a class="more" href="{link}">{label} →</a></div>'
@@ -129,26 +133,34 @@ page('/collections/series/','Book series','Explore every Discover Visually serie
 for i,b in books.items():
  j=int(b['categories'][0]);tone=tones.get(i,groups[j][4])
  ser=b['series'];name=b['title'];pitch=b['description']
- more=[k for k in books if k!=i]
- more.sort(key=lambda k:(not (ser and ser==books[k]['series']),not set(b['categories']).intersection(books[k]['categories']),books[k]['age']!=b['age']))
+ guide=guides[i]
+ more=guide['related']
+ assert len(set(more))==3 and i not in more
+ labels=captions[i].split('|')
+ assert len(labels)==len(b['samples']),name
+ faq=''.join(f'<details id="question-{k}" {"open" if k==1 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for k,(q,a) in enumerate(guide['answers'],1))
  sample=b['samples']
  galleries=sample or [b['cover']]
  details=''.join(f'<li class="dv-evidence-card">{x}</li>' for x in b['facts'])
- reader=''.join(f'''<a href="{src}" class="slide" {'hidden' if k else ''} aria-label="Enlarge image {k+1}">{spread(i,k) if sample else art(i)}</a>''' for k,src in enumerate(galleries))
- trail=f'<a href="{collection(j)}">{groups[j][1]}</a>'+(' / <a href="'+seriesurl(ser)+'">'+ser+'</a>' if ser else '')
+ reader=''.join(f'''<a href="{src}" class="slide" {'hidden' if k else ''} aria-label="Enlarge {esc(labels[k])}">{spread(i,k) if sample else art(i)}<span class="sampleTitle">{esc(labels[k])}</span></a>''' for k,src in enumerate(galleries))
+ trail=f'<a href="/books/">All books</a> / <a href="{collection(j)}">{groups[j][1]}</a>'+(' / <a href="'+seriesurl(ser)+'">'+ser+'</a>' if ser else '')
  second='<a class="more" href="#inside">Look inside ↓</a>' if b["preview"]=="Sample pages" else '<a class="more" href="#inside">Preview ↓</a>'
  kindle='<a class="more" href="https://www.amazon.com/dp/B0HNT86S29" target="_blank" rel="noopener" data-id="mayflower" data-place="kindle">Kindle edition ↗</a>' if i==20 else ''
- page(b['url'],name,pitch,f'''
- <div class="detail" data-book-id="{b['id']}" style="--tone:{tone};--scene:url({scene(i)})">
+ page(b['url'],guide['title'],guide['summary'],f'''
+ <div class="detail" id="book" data-book-id="{b['id']}" style="--tone:{tone};--scene:url({scene(i)})">
  <section class="banner illustrated"><div class="wrap split lead"><div class="copy"><small>{trail}</small><h1>{name}</h1><p>{pitch}</p>
- <strong>{b['audience']} · {b['format']}</strong><div class="actions">{buy(i,'hero')}{second}</div><div class="extras">{save(i)}<button class="share">Share ↗</button>{'<a href="#try">Try it ↓</a>' if i in activities else ''}</div></div>
+ <strong>{b['audience']} · {b['format']}</strong><div class="actions">{buy(i,'hero')}{second}</div><div class="extras">{save(i)}<a href="#faq">Reader FAQ ↓</a><button class="share">Share ↗</button>{'<a href="#try">Try it ↓</a>' if i in activities else ''}</div></div>
  <a href="#inside" class="front">{art(i)}</a></div></section>
- <div class="wrap"><section class="block" id="why"><small>{b['author']}</small><h2>What’s inside?</h2><ol class="dv-hero-benefits">{details}</ol></section>
+ <div class="wrap"><section class="block" id="why"><div class="guideIntro"><div><small>By {esc(b['author'])}</small><h2>What’s inside?</h2></div><p>{esc(guide['summary'])}</p></div><ol class="dv-hero-benefits">{details}</ol></section>
  <section class="block viewer" id="inside" data-num="{i}"><small>{b['preview']} · Tap to enlarge</small><h2>{'Take a closer look.' if sample else name}</h2>
  <div class="pageframe">{reader}</div>{controls(len(sample))}<p class="note">{'Selected spreads from the book.' if b['preview']=='Sample pages' else 'Selected artwork from the studio. The printed layout may differ.' if b['preview']=='Illustration gallery' else 'An illustrated introduction created for this website. The book has its own artwork and layout.'}</p>{preview(i,buy)}</section>
  {('<section id="try" class="block" data-play="'+activities[i]+'"></section>') if i in activities else ''}
+ <section class="block readerFAQ" id="faq" aria-labelledby="faqTitle">
+ <div><small>Reader FAQ</small><h2 id="faqTitle">Is this the right book?</h2>
+ <div class="discuss"><small>{'For your book club' if i==43 else 'Ask your reader'}</small><p>{esc(guide['prompt'])}</p></div></div>
+ <div class="answers">{faq}</div></section>
  <section class="block finish">{img(i)}<div><small>{b['author']}</small><h2>{name}</h2><p>{b['audience']} · {b['format']} · English</p><div class="actions">{buy(i,'final')}{kindle}</div></div></section>
- <section class="block">{heading('Keep exploring','/books/','All books')}{grid(more[:3],True)}</section></div>
+ <section class="block">{heading('Keep exploring','/books/','All books')}{grid(more,True)}</section></div>
  <aside hidden>{img(i)}<strong>{name}</strong>{buy(i,'mobile')}</aside></div>''',i,True)
 def info(url,title,desc,html):
  page(url,title,desc,f'<article class="wrap block prose"><small>Discover Visually</small><h1>{title}</h1><p>{desc}</p>{html}</article>')
