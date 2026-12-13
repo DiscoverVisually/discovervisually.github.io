@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+<defs>
+<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#243d52"/><stop offset="1" stop-color="#9bb5c0"/></linearGradient>
+<pattern id="windows" width="104" height="120" patternUnits="userSpaceOnUse"><path d="M4 4h96v112H4Z" fill="#dff8ff"/><path d="M52 0v120M0 60h104" stroke="#5b7685" stroke-width="3"/></pattern>
+<pattern id="beams" width="124" height="72" patternUnits="userSpaceOnUse"><path d="M0 0h124L62 72zM0 72h124" stroke="#25364a" fill="none" stroke-width="9"/></pattern>
+</defs>
+<path fill="url(#roof)" d="M0 0h1200v680H0z"/>
+<path fill="url(#windows)" d="M0 115Q500 0 1200 80v354H0z"/>
+<path fill="url(#beams)" d="M0 0h1200v145H0z"/>
+<path stroke="#243445" stroke-width="17" d="M210 50v630M625 55v625M1040 55v625M0 240h1200"/>
+<path fill="#fff3bf" opacity=".65" d="M634 120h92L182 680H0zm206 0h38L350 680H213z"/>
+</svg>

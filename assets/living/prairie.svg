@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#795baf"/><stop offset=".18" stop-color="#ee86ad"/><stop offset=".37" stop-color="#ffbb65"/><stop offset=".52" stop-color="#f8ce81"/><stop offset="1" stop-color="#a86649"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#fffdd5"/><stop offset="1" stop-color="#ffbf5d" stop-opacity="0"/></radialGradient>
+  <path id="pine" d="M0 0l-14 40 6-2-15 28 8-2-16 30 28-6v15h6V88l25 6-15-30 9 2L8 38l7 2Z"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1200v680H0z"/>
+ <circle cx="640" cy="183" r="290" fill="url(#light)"/><circle cx="640" cy="183" r="70" fill="#ffffbe"/>
+ <path fill="#fff3ca" opacity=".65" d="M30 107q68-38 156-31 63-40 161-3 62-4 126 36zm645 26q76-15 140-16 85-65 164-37 60-25 164 30l-442 27z"/>
+ <path fill="#995080" d="M0 170l140-38 76 32 15-6 146 46 128-25 35 25 86-25 33 12 86-36 46 5 88-38 19 8 130-36 172 64v522H0z"/>
+ <path fill="#563563" d="M0 250Q254 145 510 242T1050 126L1200 110v570H0Z"/>
+ <path fill="#d98743" d="M0 219Q400 420 806 285T1200 280V680H0z"/>
+ <g fill="#402a52"><use href="#pine" x="933" y="60"/><use href="#pine" x="980" y="79"/><use href="#pine" x="296" y="137"/><use href="#pine" x="1022" y="39"/></g>
+</svg>
