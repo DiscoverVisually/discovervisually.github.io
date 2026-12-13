@@ -33,10 +33,12 @@ def toolbar():
  return '''<div class="tools"><button id="shelfmode" aria-label="Carousel view" aria-pressed="true" title="Carousel view"><svg viewBox="0 0 24 24"><path d="M1 6h4v12H1zM7 3h10v18H7zM19 6h4v12h-4z"/></svg></button><button id="gridmode" aria-label="Grid view" aria-pressed="false" title="Grid view"><svg viewBox="0 0 24 24"><path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg></button></div>'''
 def shelf():
  return '''<div id="discovery" hidden role="region" aria-label="Book carousel" aria-roledescription="carousel" tabindex="0">
- <div class="orbit"><div class="wash"></div><svg class="route" viewBox="0 0 1200 360" aria-hidden="true"><path d="M-20 130 Q100 -10 280 60 T670 110 T1220 70 M790 365 Q1000 260 1070 310 T1220 250"/></svg>
+ <div class="orbit"><div class="wash" aria-hidden="true"></div>
+ <div id="atlas" aria-hidden="true"><svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice"><g id="orbits"></g></svg></div>
  <button class="prev" aria-label="Previous book">←</button><div class="row"></div><button class="next" aria-label="Next book">→</button></div>
- <div class="seek"><output id="position"></output><input type="range" min="1" value="1" aria-label="Select book"><button id="surprise"><img alt="" src="/assets/mark.webp">Surprise me</button></div>
- <div class="picked" aria-live="polite"></div></div>'''
+ <div class="seek"><output id="position"></output><div class="ticks"><input type="range" min="1" value="1" aria-label="Select book"></div><span id="shelfTotal"></span></div>
+ <div class="picked"><div aria-live="polite" class="shelfInfo"><p></p><h2><a></a></h2></div>
+ <div class="actions"><button class="heart" data-save="14" aria-label="Save book"></button><button class="peek">Look inside</button><a class="buy" target="_blank" rel="noopener noreferrer" data-place="shelf">View on Amazon ↗</a></div></div></div>'''
 def preview(i,buy):
  return f'''<dialog class="studioReader" aria-label="Book preview">
  <div class="toolbar"><button aria-label="Close">✕</button><button class="mode">Single page</button><button aria-label="Zoom">Zoom +</button><button class="expand" aria-label="Fullscreen">⛶</button>{buy(i,'preview') if i!=None else '<a class="buy" target="_blank" rel="noopener" data-place="preview">View on Amazon ↗</a>'}</div>

@@ -30,7 +30,7 @@ def page(url,title,desc,body,pic=4,detail=False):
  b=books[pic]
  path=Path('.'+url+('index.html' if url.endswith('/') else ''))
  path.parent.mkdir(exist_ok=True,parents=True)
- extra=''
+ extra='<style>@view-transition { navigation:auto }</style>' if detail or url=='/books/' else ''
  if detail:
   category_id=int(b['categories'][0])
   category=(groups[category_id][1],collection(category_id))
@@ -44,7 +44,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"read1" if detail else "mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"read1" if detail else "mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"night1" if url=="/books/" or detail else "mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"night1" if url=="/books/" or detail else "mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -113,7 +113,7 @@ def filters(allbooks=False):
  return f'''<form id="filters" hidden><label>Reader age<select id="age"><option value="">All ages</option>{''.join(f'<option value="{n}">Age {n}</option>' for n in range(6,18))}<option value="Adult">Adults</option></select></label>
  <label {'' if allbooks else 'hidden'}>Interest<select id="interest"><option value="">All interests</option>{options}</select></label>
  <label>Search<input type="search" placeholder="Title, topic or author" id="query"></label><button type="reset">Reset</button><output aria-live="polite"></output></form>'''
-page('/books/','All books','Choose an illustrated book by age, interest or author.',f'''<section class="wrap store"><div id="wizard" hidden></div><div class="storehead"><h1 id="catalog">All books</h1>{filters(True)}{toolbar()}</div>{shelf()}<div id="empty" hidden></div>{grid(books)}{preview(None,buy)}</section>''',14)
+page('/books/','All books','Choose an illustrated book by age, interest or author.',f'''<section class="wrap store"><div id="wizard" hidden></div><div class="storehead"><h1 id="catalog">All <em>books</em></h1><button id="surprise" hidden><svg viewBox="0 0 24 24"><path d="M10 3Q10 11 2 12Q10 12 10 21Q11 12 19 12Q11 11 10 3ZM19 2V8M16 5H22"/></svg>Surprise me</button>{filters(True)}{toolbar()}</div>{shelf()}<div id="empty" hidden></div>{grid(books)}{preview(None,buy)}</section>''',14)
 page('/collections/','Explore by interest','Find books about history, engineering, mysteries, places and more.',f'<section class="wrap block"><small>Browse by interest</small><h1>What do they love?</h1>{topics()}<p><a class="more" href="/collections/series/">Browse every series →</a></p></section>')
 def listing(url,name,ids,desc,color,label,back):
  cards=grid(ids)
@@ -150,7 +150,7 @@ for i,b in books.items():
  <div class="detail" id="book" data-book-id="{b['id']}" style="--tone:{tone};--scene:url({scene(i)})">
  <section class="banner illustrated"><div class="wrap split lead"><div class="copy"><small>{trail}</small><h1>{name}</h1><p>{pitch}</p>
  <strong>{b['audience']} · {b['format']}</strong><div class="actions">{buy(i,'hero')}{second}</div><div class="extras">{save(i)}<a href="#faq">Reader FAQ ↓</a><button class="share">Share ↗</button>{'<a href="#try">Try it ↓</a>' if i in activities else ''}</div></div>
- <a href="#inside" class="front">{art(i)}</a></div></section>
+ <a href="#inside" class="front" style="--cover-name:cover-{i}">{art(i)}</a></div></section>
  <div class="wrap"><section class="block" id="why"><div class="guideIntro"><div><small>By {esc(b['author'])}</small><h2>What’s inside?</h2></div><p>{esc(guide['summary'])}</p></div><ol class="dv-hero-benefits">{details}</ol></section>
  <section class="block viewer" id="inside" data-num="{i}"><small>{b['preview']} · Tap to enlarge</small><h2>{'Take a closer look.' if sample else name}</h2>
  <div class="pageframe">{reader}</div>{controls(len(sample))}<p class="note">{'Selected spreads from the book.' if b['preview']=='Sample pages' else 'Selected artwork from the studio. The printed layout may differ.' if b['preview']=='Illustration gallery' else 'An illustrated introduction created for this website. The book has its own artwork and layout.'}</p>{preview(i,buy)}</section>
