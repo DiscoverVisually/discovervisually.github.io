@@ -321,9 +321,65 @@
   const store=one('.store'),filters=one('#filters'),shelf=one('#discovery');
   let refresh=()=>{};
   const matchesAge=(b,n)=>{
+    if(typeof n==='string'&&n.includes('–')){
+      const [lo,hi]=n.split('–').map(Number);
+      const [min,max=17]=b.age.replace('+','').split('–').map(Number);
+      return min<=hi&&max>=lo;
+    }
     const [a,z=17]=b.age.replace('+','').split('–').map(Number);
     return !n||b.age===n||(+n>=a&&+n<=z);
   };
+  const worlds=one('.worlds');
+  if(worlds){
+    const tiles=all('.world'),tabs=all('.bands button');
+    function selectBand(band){
+      if(!tabs.some(t=>t.dataset.band===band))band='';
+      try{sessionStorage.setItem('dv-reader-band',band)}catch{}
+      tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.band===band)));
+      const total=new Set();
+      let count=0;
+      tiles.forEach(tile=>{
+        const ids=tile.dataset.list.split(',').map(s=>s.split(':')).filter(([,age])=>matchesAge({age},band)).map(([id])=>id);
+        tile.hidden=!ids.length;
+        if(!ids.length)return;
+        ids.forEach(id=>total.add(id));
+        if(tile.dataset.group!=='6')count++;
+        tile.setAttribute('href',tile.pathname+(band?'?ages='+encodeURIComponent(band):''));
+        one('b',tile).textContent=ids.length+(ids.length===1?' book':' books');
+        const fan=one('.fan',tile);
+        fan.replaceChildren(...ids.slice(0,3).map(id=>{
+          const img=new Image();
+          img.loading='lazy';img.decoding='async';img.alt='';
+          img.src='/assets/minis/'+id+'.webp';
+          img.onerror=()=>{img.onerror=null;img.src='/assets/covers/'+id+'.jpg'};
+          return img;
+        }));
+      });
+      one('.atlas').dataset.count=count;
+      one('.wend output').textContent=band?total.size+' books for ages '+band:'';
+    }
+    let initial='';
+    try{initial=sessionStorage.getItem('dv-reader-band')}catch{}
+    selectBand(initial);
+    one('.bands').hidden=false;
+    tabs.forEach(t=>t.onclick=()=>selectBand(t.dataset.band));
+    const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+      entries.forEach(e=>e.target.classList.toggle('awake',e.isIntersecting));
+    }):null;
+    tiles.forEach(tile=>{
+      observer?.observe(tile);
+      tile.onpointermove=e=>{
+        if(e.pointerType!=='mouse'||motion.matches)return;
+        const r=tile.getBoundingClientRect();
+        tile.style.setProperty('--dx',((e.clientX-r.left)/r.width-.5)*12+'px');
+        tile.style.setProperty('--dy',((e.clientY-r.top)/r.height-.5)*10+'px');
+      };
+      tile.onpointerleave=()=>{tile.style.removeProperty('--dx');tile.style.removeProperty('--dy')};
+    });
+    addEventListener('pageshow',e=>{
+      if(e.persisted)try{selectBand(sessionStorage.getItem('dv-reader-band'))}catch{}
+    });
+  }
   function match(b,q){
     const text=(b.title+' '+b.tags+' '+b.series+' '+b.author+' '+b.description).toLowerCase();
     const num=q.match(/\b(1[0-7]|[6-9])\s*(?:[- ]?years?[- ]?old|yo|yrs?)\b|\bage(?:s|d)?\s*(1[0-7]|[6-9])\b/);
@@ -334,6 +390,9 @@
     const age=one('#age'),interest=one('#interest'),query=one('#query'),out=one('output',filters);
     const cards=all('.card'),grid=one('.grid',filters.parentElement.parentElement);
     let list=[],pos=0,mode=read('layout','shelf'),recommendations=null;
+    const stack=one('.banner .stack');
+    const bandPage=stack&&one('option[value="6–7"]',age);
+    if(bandPage&&params.has('ages'))age.value=params.get('ages');
     const previous=history.state?.catalog;
     if(previous&&shelf){
       age.value=previous.age;interest.value=previous.interest;query.value=previous.query;
@@ -525,6 +584,20 @@
       if(recommendations)list.sort((a,b)=>recommendations.indexOf(a)-recommendations.indexOf(b));
       const n=list.length;
       out.textContent=n?n+(n===1?' book':' books'):'No matches';
+      if(bandPage){
+        const url=new URL(location.href);
+        if(age.value)url.searchParams.set('ages',age.value);
+        else url.searchParams.delete('ages');
+        if(url.href!==location.href)history.replaceState(history.state,'',url);
+        try{sessionStorage.setItem('dv-reader-band',age.value.includes('–')?age.value:'')}catch{}
+        stack.replaceChildren(...list.slice(0,3).map(b=>{
+          const link=document.createElement('a'),book=document.createElement('span'),cover=new Image();
+          link.href=b.url;book.className='book';cover.alt=b.title+' cover';cover.src=b.cover;
+          book.append(cover);link.append(book);return link;
+        }));
+        stack.hidden=!n;
+        if(!n)out.textContent='No matches. Try another age or reset.';
+      }
       if(!shelf)return;
       const empty=one('#empty');
       empty.hidden=!!n;

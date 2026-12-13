@@ -30,7 +30,8 @@ def page(url,title,desc,body,pic=4,detail=False):
  b=books[pic]
  path=Path('.'+url+('index.html' if url.endswith('/') else ''))
  path.parent.mkdir(exist_ok=True,parents=True)
- extra='<style>@view-transition { navigation:auto }</style>' if detail or url=='/books/' else ''
+ is_world=url in ("/","/collections/") or any(url==collection(j) for j in range(len(groups)))
+ extra='<style>@view-transition { navigation:auto }</style>' if detail or url=='/books/' or is_world else ''
  if detail:
   category_id=int(b['categories'][0])
   category=(groups[category_id][1],collection(category_id))
@@ -44,7 +45,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"night1" if url=="/books/" or detail else "mission1" if url=="/" else "discovery2"}"><script defer src="/assets/homepage.js?v={"night1" if url=="/books/" or detail else "mission1" if url=="/" else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -75,6 +76,24 @@ def card(i,related=False):
  <a class="more" href="{b['url']+('#inside' if b['samples'] and not related else '')}">{('Look inside' if b['preview']=='Sample pages' else 'Preview') if not related else 'Explore book'} →</a></article>'''
 def grid(ids,related=False):return '<div class="grid">'+''.join(card(i,related) for i in ids)+'</div>'
 def heading(name,link,label):return f'<div class="sectionhead"><h2>{name}</h2><a class="more" href="{link}">{label} →</a></div>'
+bands=['6–7','8–10','11–13','14–17']
+def worlds(tag):
+ hooks=['For kids who wish they could travel through time.','For kids who take things apart to see how they work.','For kids who always spot the missing clue.','For kids who want to explore every corner of Earth.','For kids who get lost in a good story.','For kids who can’t put their pencils down.','For the older readers on your list.']
+ tabs=''.join(f'<button data-band="{x}" aria-pressed="{str(not x).lower()}">{x or "All ages"}</button>' for x in ['']+bands)
+ tiles=[]
+ for j,(_,name,_,i,c) in enumerate(groups):
+  ids=[i]+[k for k,b in books.items() if k!=i and str(j) in b['categories']]
+  data=','.join(f"{k}:{books[k]['age']}" for k in ids)
+  tiles.append(f'''<a class="world" data-group="{j}" data-list="{data}" href="{collection(j)}" style="--tone:{c};--world-name:world-{j}">
+  <img class="vista" loading="lazy" decoding="async" src="/assets/minis/world-{i}.webp" alt="">
+  <span class="air" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="fan" aria-hidden="true"></span>
+  <span class="wcopy"><strong>{name}</strong><span>{hooks[j]}</span></span>
+  <span class="go"><b>{len(ids)} books</b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a>''')
+ return f'''<section class="wrap block worlds" id="collections"><div class="whead"><div><{tag}>What lights them <em>up?</em></{tag}><p>Find a book for the things they can’t stop talking about.</p></div>
+ <div role="group" aria-label="Reader age" class="bands" hidden>{tabs}</div></div>
+ <div class="atlas">{''.join(tiles)}</div>
+ <div class="wend"><output aria-live="polite"></output><a class="more" href="{"/collections/" if tag=="h2" else "/collections/series/"}">{"All interests" if tag=="h2" else "Browse every series"} →</a></div></section>'''
 def topics():
  return '<div class="topics">'+''.join(f'<a href="{collection(j)}" style="--tone:{c}"><strong>{name} ↗</strong><img loading="lazy" src="{scene(i)}" alt=""></a>' for j,(_,name,_,i,c) in enumerate(groups))+'</div>'
 def controls(n):
@@ -103,22 +122,24 @@ page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore v
 {''.join(map(showcase,featured))}</div>
 <div class="deck" hidden><button aria-label="Previous book">←</button><output aria-live="off">01 / 06</output><div id="progress"></div><button id="pause" aria-label="Pause slideshow"></button><button aria-label="Next book">→</button></div>
 </section></div></section>
-<section class="wrap block" id="collections">{heading('What do they love?','/collections/','All interests')}{topics()}</section>
+{worlds('h2')}
 <section class="wrap block">{heading('Six to start with','/books/','All 25 books')}{grid(featured)}</section>
 <section class="feature"><div class="wrap split"><a href="{books[13]['url']}#inside">{spread(13)}</a><div><small>Inside Pompeii · History Hunters</small><h2>What’s for lunch in AD 79?</h2><p>Join Lucia in the market. How many different foods can you spot before you turn the page?</p><a class="dark" href="{books[13]['url']}#inside">Look inside Pompeii →</a></div></div></section>
 <section class="wrap block">{heading('Find a gift','/books/?gift=1','Choose by age')}<p>From a first chapter book to a challenge for a seasoned puzzle solver. Pick an age and an interest to see what fits.</p></section>
 <section class="wrap block">{heading('From our studio','/about/','Meet the studio')}<p>We build books around the details kids notice. A clue in a hoofprint. A bakery on a Roman street. A train beneath the pavement.</p><a class="more" href="/reader-list/">Hear about new books →</a></section>''')
-def filters(allbooks=False):
+def filters(allbooks=False,world=False):
+ ranges="".join(f'<option value="{x}">Ages {x}</option>' for x in bands) if world else ""
  options=''.join(f'<option value="{j}">{g[1]}</option>' for j,g in enumerate(groups))
- return f'''<form id="filters" hidden><label>Reader age<select id="age"><option value="">All ages</option>{''.join(f'<option value="{n}">Age {n}</option>' for n in range(6,18))}<option value="Adult">Adults</option></select></label>
+ return f'''<form id="filters" hidden><label>Reader age<select id="age"><option value="">All ages</option>{ranges}{''.join(f'<option value="{n}">Age {n}</option>' for n in range(6,18))}<option value="Adult">Adults</option></select></label>
  <label {'' if allbooks else 'hidden'}>Interest<select id="interest"><option value="">All interests</option>{options}</select></label>
  <label>Search<input type="search" placeholder="Title, topic or author" id="query"></label><button type="reset">Reset</button><output aria-live="polite"></output></form>'''
 page('/books/','All books','Choose an illustrated book by age, interest or author.',f'''<section class="wrap store"><div id="wizard" hidden></div><div class="storehead"><h1 id="catalog">All <em>books</em></h1><button id="surprise" hidden><svg viewBox="0 0 24 24"><path d="M10 3Q10 11 2 12Q10 12 10 21Q11 12 19 12Q11 11 10 3ZM19 2V8M16 5H22"/></svg>Surprise me</button>{filters(True)}{toolbar()}</div>{shelf()}<div id="empty" hidden></div>{grid(books)}{preview(None,buy)}</section>''',14)
-page('/collections/','Explore by interest','Find books about history, engineering, mysteries, places and more.',f'<section class="wrap block"><small>Browse by interest</small><h1>What do they love?</h1>{topics()}<p><a class="more" href="/collections/series/">Browse every series →</a></p></section>')
+page('/collections/','Explore by interest','Find books about history, engineering, mysteries, places and more.',worlds('h1'))
 def listing(url,name,ids,desc,color,label,back):
+ world=next((f'--world-name:world-{j};' for j in range(len(groups)) if url==collection(j)), '')
  cards=grid(ids)
- page(url,name,desc,f'''<section style="--tone:{color};--scene:url({scene(ids[0])})" class="banner illustrated"><div class="wrap split"><div><a class="more" href="{back}">← {label}</a><h1>{name}</h1><p>{desc}</p></div><div class="stack">{''.join(f'<a href="{books[i]["url"]}">{art(i)}</a>' for i in ids[:3])}</div></div></section>
- <section class="wrap block">{filters() if len(ids)>3 else ''}{cards}</section>
+ page(url,name,desc,f'''<section style="{world}--tone:{color};--scene:url({scene(ids[0])})" class="banner illustrated"><div class="wrap split"><div><a class="more" href="{back}">← {label}</a><h1>{name}</h1><p>{desc}</p></div><div class="stack">{''.join(f'<a href="{books[i]["url"]}">{art(i)}</a>' for i in ids[:3])}</div></div></section>
+ <section class="wrap block">{filters(world=True) if world else filters() if len(ids)>3 else ''}{cards}</section>
  <section class="wrap block">{heading('Keep exploring','/books/','All books')}{topics()}</section>''',ids[0])
 for j,(_,name,desc,i,color) in enumerate(groups):
  listing(collection(j),name,[i]+[k for k,b in books.items() if k!=i and str(j) in b['categories']],desc,color,'All interests','/collections/')
