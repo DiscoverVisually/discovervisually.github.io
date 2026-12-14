@@ -212,6 +212,9 @@
         lens.classList.add('visible');
       };
       folio.onpointerleave=()=>lens.classList.remove('visible');
+      all('.gallery,.labelrow a:first-child',slide).forEach(link=>{
+        link.addEventListener('click',()=>track('book_detail',get(slide.dataset.num),'home'));
+      });
       one('.inspect',slide).onclick=e=>{
         if(e.ctrlKey||e.metaKey||e.shiftKey||!openReader)return;
         e.preventDefault();previewSlide(slide);
