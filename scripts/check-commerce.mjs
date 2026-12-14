@@ -68,3 +68,8 @@ for (const b of books) {
 assert.equal(descriptions.size,books.length);
 assert.equal(titles.size,books.length);
 console.log('Verified '+books.length+' unique book guides, Book and BreadcrumbList metadata, sample captions and '+questions.size+' individual FAQ answers.');
+
+const mission = home.split('<section id="missions"')[1].split('</section>')[0];
+const catHotel = books.find(book => book.id === 'sudowho-cat-hotel');
+assert(mission.includes(catHotel.url) && mission.includes(catHotel.amazon));
+for (const page of [8, 9]) assert(mission.includes('/assets/pages/cat-hotel-case1-' + page + '.webp'));
