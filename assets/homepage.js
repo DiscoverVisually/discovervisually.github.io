@@ -212,7 +212,7 @@
         lens.classList.add('visible');
       };
       folio.onpointerleave=()=>lens.classList.remove('visible');
-      one('.gallery',slide).onclick=e=>{
+      one('.inspect',slide).onclick=e=>{
         if(e.ctrlKey||e.metaKey||e.shiftKey||!openReader)return;
         e.preventDefault();previewSlide(slide);
       };
@@ -310,7 +310,7 @@
     pause.onclick=()=>{request++;playing=!playing;hover=false;schedule()};
     swipe(one('.displayBooks',home),manual);arrows(home,manual);
     home.onpointerdown=e=>{
-      if(e.target.closest('.gallery,.labelrow')){
+      if(e.target.closest('.heroArt,.labelrow')){
         ++request;playing=false;schedule();
       }
     };

@@ -597,7 +597,8 @@ button:disabled{opacity:.42;cursor:default}
 .missionCopy em svg{animation:stroke-in .65s .22s both}
 @keyframes stroke-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .missionCopy h1{margin-top:18px}
-.gallery{aspect-ratio:1.75;cursor:zoom-in}
+.heroArt{position:relative}
+.gallery{aspect-ratio:1.75;cursor:pointer}
 .landscape{position:absolute;inset:-36% -26% -21% -25%;z-index:-3;pointer-events:none;background:var(--paper);mask-image:linear-gradient(to top,transparent,#000 26%,#000 85%,transparent)}
 .landscape img{height:100%;width:100%;object-fit:cover;opacity:.49;filter:saturate(.85);mask-image:linear-gradient(90deg,transparent 1%,#000 56%);transition:translate .5s;translate:calc(-.4 * var(--lean,0px)) 0}
 .landscape:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,var(--paper),transparent 38%),linear-gradient(90deg,var(--paper),transparent 40%)}
@@ -606,7 +607,7 @@ button:disabled{opacity:.42;cursor:default}
 .folio>img{clip-path:polygon(0 0,40% 0,48% .7%,50% 1.5%,52% .7%,60% 0,100% 0,100% 100%,59% 99.3%,54% 99.4%,50% 100%,46% 99.4%,39% 99.3%,0 100%)}
 .folio:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fff1,transparent 41%,#311b0d1f 48%,#10090255 50%,#fff3 53%,transparent 66%);z-index:1;pointer-events:none}
 .inspect{position:absolute;left:36%;bottom:-6%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#fffcf4;color:var(--ink);font-weight:800;font-size:14px;padding:10px 18px;border-radius:32px;box-shadow:0 4px 16px #2b221433,0 0 0 1px #26220c10;transition:scale .25s;z-index:4}
-.gallery:is(:hover,:focus-visible) .inspect{scale:1.06;background:#fff}
+.inspect:is(:hover,:focus-visible){scale:1.06;background:#fff}
 .flourish{position:absolute;inset:0;pointer-events:none;translate:var(--lean,0px) 0;transition:translate .45s}
 .flourish i{position:absolute;left:6%;top:10%;width:7px;height:7px;background:#ffde91;box-shadow:0 0 10px #fff9;border-radius:80% 10%;animation:fleck 5s infinite linear}
 .flourish i:nth-child(2){left:63%;top:0;animation-delay:-2s}
@@ -795,8 +796,7 @@ button:disabled{opacity:.42;cursor:default}
 .folio:before{background:linear-gradient(90deg,#4425091a,transparent 3%,#fff2 12%,transparent 23%,transparent 39%,#26140919 47%,#160b0255 50%,#fff2 53%,transparent 62%,#fff2 84%,transparent 97%,#54311022)}
 .lens{pointer-events:none;position:absolute;z-index:5;opacity:0;transform:translate(-50%,-50%);height:clamp(148px,14vw,219px);aspect-ratio:1;border:4px solid ivory;border-radius:50%;box-shadow:0 8px 26px #0e222855,0 0 0 1px #4634134a,inset 0 0 14px #3a2a1622;background:var(--paper) no-repeat;transition:opacity .12s}
 .lens.visible{opacity:1}
-.folio:has(.lens.visible){cursor:none}
-.gallery:has(.lens.visible) .inspect{opacity:0}
+.folio:has(.lens.visible){cursor:pointer}
 .labelrow .buy{isolation:isolate;overflow:hidden;position:relative;background:linear-gradient(162deg,#ffda70,#ffbc24 78%);box-shadow:0 2px #bd730d,0 8px 18px -8px #b66c0059;transition:transform .18s,box-shadow .2s}
 .labelrow .buy:before{content:'';position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(107deg,transparent 31%,#fff7 48%,transparent 64%);pointer-events:none}
 .labelrow .buy:is(:hover,:focus-visible):before{transform:translateX(130%);transition:transform .65s}
