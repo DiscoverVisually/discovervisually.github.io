@@ -50,14 +50,14 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- revision="teacup1" if url=="/" else "paths1"
+ revision="paper1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/assets/homepage.css?v={revision}"><script defer src="/assets/homepage.js?v={revision}"></script>{extra}</head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body{' class="publisher"' if url=='/' else ''}><a class="skip" href="#main">Skip to content</a>
 {top}
 <main id="main">{body}</main><div role="status" id="notice"></div>
 {bottom}
@@ -139,18 +139,21 @@ def signatures():
 def trials():
  b=books[3]
  pages=''.join(f'<a href="/assets/pages/cat-hotel-case1-{n}.webp" aria-label="Enlarge {label}"><img width="1103" height="1665" loading="lazy" decoding="async" src="/assets/pages/cat-hotel-case1-{n}.webp" alt="{label}"></a>' for n,label in [(8,'Case 1, The Push-Off. Story, suspects and four clues.'),(9,'Lobby map. The teacup is in the Tea Corner at B4.')])
- choices=''.join(f'<button>{name}</button>' for name in ['Katy','Tango','Luna','Pickles'])
+ choices=''.join(f'<button><img loading="lazy" src="/assets/pages/guest-{name.lower()}.webp" width="72" height="72" alt="">{name}</button>' for name in ['Katy','Tango','Luna','Pickles'])
  return f'''<section id="missions" aria-labelledby="caseTitle"><div class="wrap block">
- <div class="caseTitle"><small>From the pages of SudoWHO? · Case 01 / 27</small><h2 id="caseTitle">Try a <em>mission.</em></h2></div>
+ <div class="caseTitle"><svg class="detective" aria-hidden="true" viewBox="0 0 230 105" fill="none" stroke="currentColor">
+ <defs><g id="paw" fill="currentColor" stroke="none"><ellipse rx="8" ry="6"/><ellipse cx="-9" cy="-7" rx="2.8" ry="4"/><ellipse cx="-3" cy="-11" rx="2.8" ry="4"/><ellipse cx="4" cy="-11" rx="2.8" ry="4"/><ellipse cx="10" cy="-6" rx="2.8" ry="4"/></g></defs>
+ <use href="#paw" transform="translate(24 79) rotate(45)"/><use href="#paw" transform="translate(56 44) rotate(62)"/><use href="#paw" transform="translate(101 53) rotate(90)"/>
+ <g stroke-width="3"><circle cx="158" cy="38" r="31"/><circle cx="158" cy="38" r="26" stroke-width="1"/><path d="M140 37q2-14 16-17M180 60l9 9" stroke-linecap="round"/><rect x="181" y="65" rx="4" width="44" height="11" transform="rotate(42 188 70)"/></g></svg><small><span class="fileTab">Case file 01</span> SudoWHO? · Cat Hotel Mysteries</small><h2 id="caseTitle">Try a <em>mission.</em></h2></div>
  <div class="caseSpread"><div class="casePages">{pages}</div><div class="caseTools" hidden><button aria-pressed="true">Clues</button><button aria-pressed="false">Map</button><button>Zoom +</button></div></div>
  <div class="caseBrief"><small>Grand Whiskers Hotel</small><h3>Who knocked over the teacup?</h3>
  <p>Place the four guests in your mind. Each row and column holds exactly one guest or the teacup. Other objects don’t count. Only the culprit shares the Tea Corner with the teacup.</p>
  <details><summary>Read the clues and map as text</summary><ol>
  <li>Tango was at the fountain (D3).</li><li>Pickles was next to the red ribbon (E2).</li><li>Katy was in the Living Room (C1, C2, D1 or D2).</li><li>Luna was next to the camera (B5).</li></ol>
  <p>The map has rows A–E and columns 1–5. The Tea Corner covers A4, A5, B4 and B5. The teacup is at B4. “Next to” means one square up, down, left or right, even across a wall.</p></details>
- <div class="caseQuiz" hidden><strong>Choose a suspect</strong><div class="suspects">{choices}</div><div role="status"></div>
+ <div class="caseQuiz" hidden><strong>Choose a suspect</strong><div class="suspects">{choices}</div><div role="status"></div><span class="caseStamp" hidden aria-hidden="true">Case solved ✓</span>
  <details hidden><summary>See the solution</summary><p>Tango takes D3. That leaves only E1 next to the ribbon for Pickles. With row D and column 1 taken, Katy must be at C2. Luna can’t be at C5 because Katy has row C. That puts Luna at A5, in the Tea Corner!</p></details></div>
- <div class="caseBook"><a href="{b['url']}">{img(3)}<span>{esc(b['title'])}<strong>Explore the book →</strong></span></a>{buy(3,'mission')}</div></div>
+ <div class="caseBook" style="--cover-name:cover-3"><a href="{b['url']}">{img(3)}<span>{esc(b['title'])}<strong>Explore the book →</strong></span></a>{buy(3,'mission')}</div></div>
  <dialog id="caseZoom" aria-label="The Push-Off, pages 8 and 9"><div class="caseTools"><button>Clues</button><button>Map</button><button>Zoom +</button><button aria-label="Close preview">✕</button></div><div class="paperView" tabindex="0"></div></dialog>
  </div></section>'''
 
@@ -165,7 +168,7 @@ def showcase(i):
  title=esc(b['title'])
  label='Preview' if i==0 else 'Look inside'
  arrow='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3M5 3h12v12"/></svg>'
- return f'''<div class="missionSlide" {'' if first else 'hidden'} data-num="{i}" data-accent="{accent}" style="--tint:{b['tone']}">
+ return f'''<div class="missionSlide" {'' if first else 'hidden'} data-num="{i}" data-accent="{accent}" style="--tint:{b['tone']};--cover-name:cover-{i}">
  <div class="heroArt"><a class="gallery" href="{b['url']}" aria-label="View book · {title}" draggable="false">
  <span class="landscape" aria-hidden="true"><img {attr}="{art_src}" alt=""></span>
  <span class="flourish" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -187,8 +190,8 @@ page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore v
 {worlds('h2')}
 {signatures()}
 {trials()}
-<section class="wrap block">{heading('Find a gift','/books/?gift=1','Choose by age')}<p>From a first chapter book to a challenge for a seasoned puzzle solver. Pick an age and an interest to see what fits.</p></section>
-<section class="wrap block">{heading('From our studio','/about/','Meet the studio')}<p>We build books around the details kids notice. A clue in a hoofprint. A bakery on a Roman street. A train beneath the pavement.</p><a class="more" href="/reader-list/">Hear about new books →</a></section>''')
+<section class="giftPaper"><div class="wrap block">{heading('Find a gift','/books/?gift=1','Choose by age')}<p>From a first chapter book to a challenge for a seasoned puzzle solver. Pick an age and an interest to see what fits.</p></div></section>
+<section class="wrap block studioPaper">{heading('From our studio','/about/','Meet the studio')}<p>We build books around the details kids notice. A clue in a hoofprint. A bakery on a Roman street. A train beneath the pavement.</p><a class="more" href="/reader-list/">Hear about new books →</a></section>''')
 def filters(allbooks=False,world=False):
  ranges="".join(f'<option value="{x}">Ages {x}</option>' for x in bands) if world or allbooks else ""
  options=''.join(f'<option value="{j}">{g[1]}</option>' for j,g in enumerate(groups))

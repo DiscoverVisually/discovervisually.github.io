@@ -113,6 +113,7 @@
     if(btn){
       const id=+btn.dataset.save;
       if(saved.has(id))saved.delete(id);else saved.add(id);
+      if(saved.has(id)&&!motion.matches)btn.animate?.([{scale:'1'},{scale:'1.21'},{scale:'.95'},{scale:'1'}],{duration:340});
       toast(saved.has(id)?'Saved to your list':'Removed from your list');
       write('saved',[...saved]);hearts();if(params.has('saved'))refresh();
     }
@@ -322,12 +323,7 @@
     finder.addEventListener('close',()=>{hover=false;sync();registerExposure()});
     new MutationObserver(sync).observe(finder,{attributes:true,attributeFilter:['open']});
     home.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;sync()}};
-    home.onpointermove=e=>{
-      if(e.pointerType!=='mouse'||motion.matches)return;
-      const r=home.getBoundingClientRect();
-      home.style.setProperty('--lean',((e.clientX-r.left)/r.width-.5)*12+'px');
-    };
-    home.onpointerleave=()=>{home.style.removeProperty('--lean');hover=false;sync()};
+    home.onpointerleave=()=>{hover=false;sync()};
     home.onfocusin=e=>{if(e.target.matches(':focus-visible')&&e.target!==pause){playing=false;schedule()}};
     document.addEventListener('visibilitychange',()=>{sync();registerExposure()});
     if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
@@ -670,6 +666,72 @@
     addEventListener('pageshow',e=>{
       if(e.persisted)try{selectBand(sessionStorage.getItem('dv-reader-band'))}catch{}
     });
+  }
+  if(heroPage){
+    const precise=matchMedia('(hover:hover) and (pointer:fine)');
+    function satin(el){
+      let frame;
+      el.addEventListener('pointermove',e=>{
+        if(frame||e.pointerType!=='mouse'||!precise.matches||motion.matches)return;
+        frame=requestAnimationFrame(()=>{
+          frame=0;
+          const box=el.getBoundingClientRect();
+          if(!box.width)return;
+          const x=Math.min(1,Math.max(0,(e.clientX-box.left)/box.width));
+          if(el===home)el.style.setProperty('--lean',(x-.5)*12+'px');
+          el.style.setProperty('--tilt',(x-.5)*4.5+'deg');
+          el.style.setProperty('--cast',(1-x)*12+'px');
+          el.style.setProperty('--shine',(90-x*80)+'%');
+        });
+      });
+      el.addEventListener('pointerleave',()=>{
+        cancelAnimationFrame(frame);frame=0;
+        for(const key of ['--lean','--shine','--tilt','--cast'])el.style.removeProperty(key);
+      });
+    }
+    [home,...all('.signature')].forEach(satin);
+    const band=one('.bands'),pill=document.createElement('span');
+    pill.className='glide';
+    function align(){
+      const btn=one('[aria-pressed=true]',band);
+      if(!btn||motion.matches){pill.remove();return}
+      pill.style.width=btn.offsetWidth+'px';
+      pill.style.transform='translateX('+btn.offsetLeft+'px)';
+      if(!pill.isConnected)band.prepend(pill);
+    }
+    if('ResizeObserver' in window){
+      new ResizeObserver(align).observe(band);
+      new MutationObserver(align).observe(band,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+      motion.addEventListener('change',align);
+      document.fonts.ready.then(align);
+      align();
+    }
+    if(!motion.matches&&'IntersectionObserver' in window){
+      const reveals=new IntersectionObserver(entries=>{
+        for(const {target:el,isIntersecting} of entries){
+          if(!isIntersecting)continue;
+          reveals.unobserve(el);
+          if(motion.matches||scrollY<5||el.matches(':focus-within')||!el.animate)continue;
+          const card=el.matches('.signature'),delay=card?all('.signature').indexOf(el)*70:0;
+          el.animate([{opacity:.55,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:420,delay,easing:'ease-out',fill:'backwards'});
+          if(card&&precise.matches&&!el.matches(':hover')){
+            const covers=all('.volumes img',el);
+            covers.forEach((cover,n)=>{
+              const side=n===0?1:n===1&&covers.length===3?-1:0;
+              cover.animate([{translate:side*29+'% 5%',rotate:side*9+'deg'},{translate:'0 0',rotate:'0deg'}],{duration:540,delay,easing:'ease-out',fill:'backwards'});
+            });
+          }
+        }
+      },{rootMargin:'0px 0px 32px'});
+      all('.whead,.world,#series .sectionhead,.signature,.caseTitle,.caseSpread,.giftPaper .block,.studioPaper').forEach(el=>reveals.observe(el));
+      all('.setting,.vista').forEach(img=>{
+        if(img.complete)return;
+        const show=()=>img.classList.remove('waiting');
+        img.addEventListener('load',show,{once:true});
+        img.addEventListener('error',show,{once:true});
+        img.classList.add('waiting');
+      });
+    }
   }
   function match(b,q){
     const topics=['history historical adventures','science engineering machines technical','logic puzzles mysteries detective','nature places travel','stories fiction','creative learning','teens grown ups'];
@@ -1033,10 +1095,11 @@
     selectPage(0);
     const quiz=one('.caseQuiz'),suspects=all('button',quiz);
     quiz.hidden=false;
-    const hints=['Katy was in the Living Room. Which guest could be in the Tea Corner?','Tango was at D3, outside the Tea Corner. Cross out row D and column 3.','Case solved! Luna was at A5. There are 26 more cases in the book.','Check the squares around the red ribbon. Which one is still free after placing Tango?'];
+    const hints=['Katy was in the Living Room. Which guest could be in the Tea Corner?','Tango was at D3, outside the Tea Corner. Cross out row D and column 3.','Luna was at A5! 26 more mysteries are waiting for you.','Check the squares around the red ribbon. Which one is still free after placing Tango?'];
     suspects.forEach((btn,i)=>btn.onclick=()=>{
       one('[role=status]',quiz).textContent=hints[i];
       if(i===2){
+        one('.caseStamp',quiz).hidden=false;
         btn.classList.add('correct');
         suspects.forEach(b=>b.disabled=true);
         one('details',quiz).hidden=false;
