@@ -2,12 +2,26 @@
    A configured analytics provider can subscribe to dv:commerce events. */
 (() => {
   if (window.DVCommerceMetrics) return;
+  const heroPage=!!document.querySelector('.spotlight');
+  const readSamples=new Set();
   const key = 'dv-commerce-session-v1';
   let counts = {};
   try { counts = JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) {}
   function track(event, book, placement, extra = {}) {
     if (!book?.id) return;
-    const detail = { event, book: book.id, placement, ...extra };
+    const device = matchMedia('(max-width:820px)').matches?'mobile':'desktop';
+    const detail = { event, book: book.id, placement, device, ...extra };
+    if(heroPage && event==='sample_browse')readSamples.add(book.id);
+    if(heroPage && event==='amazon_click')detail.after_browse=readSamples.has(book.id);
+    if(heroPage && ['home','reader','preview'].includes(placement)){
+      const metric=[device,book.id,event].join('|');
+      counts[metric]=(counts[metric]||0)+1;
+      if(detail.after_browse)counts[metric+'_after_browse']=(counts[metric+'_after_browse']||0)+1;
+      // Analytics adapters may subscribe to this bounded, non-identifying payload.
+      window.dataLayer=window.dataLayer||[];
+      window.dataLayer.push({event:'dv_hero_'+event,book_id:book.id,device_type:device,
+        placement,after_browse:!!detail.after_browse});
+    }
     const counter = [event, book.id, placement].join(':');
     counts[counter] = (counts[counter] || 0) + 1;
     try { sessionStorage.setItem(key, JSON.stringify(counts)); } catch (_) {}
@@ -16,6 +30,16 @@
   window.DVCommerceMetrics = {
     track,
     snapshot: () => ({ ...counts }),
+    heroReport(){
+      const rows={};
+      for(const [key,value] of Object.entries(counts)){
+        const [device,book,event]=key.split('|');
+        if(!event)continue;
+        const row=rows[device+'|'+book]??={device,book,impression:0,book_select:0,sample_open:0,amazon_click:0,amazon_click_after_browse:0};
+        row[event]=value;
+      }
+      return Object.values(rows).map(r=>({...r,clicksPer100Views:r.impression?+(100*r.amazon_click/r.impression).toFixed(2):null}));
+    },
     subscribe(listener) {
       const handler = event => listener(event.detail);
       window.addEventListener('dv:commerce', handler);
@@ -123,7 +147,39 @@
     const slides=all('.missionSlide',home), deck=one('.deck',home), pause=one('#pause',deck);
     let index=0,playing=!motion.matches,hover=false,inView=true,timer,request=0;
     const mission=home.closest('.mission');
-    const sceneInterval=3000;
+    let advances=0,seen=false,exposure;
+    const savedSlide=slides.findIndex(s=>s.dataset.num===history.state?.heroBook);
+    if(savedSlide>=0){
+      slides[0].hidden=true;
+      index=savedSlide;playing=false;
+      slides[index].hidden=false;loadSlide(slides[index]);
+      mission.style.setProperty('--accent',slides[index].dataset.accent);
+      one('output',deck).textContent=fmt(index+1)+' / '+fmt(slides.length);
+    }
+    function rememberScene(){
+      try{history.replaceState({...history.state,heroBook:slides[index].dataset.num},'')}catch{}
+    }
+    function registerExposure(){
+      clearTimeout(exposure);
+      if(!seen&&inView&&!document.hidden&&!one('dialog[open]')){
+        exposure=setTimeout(()=>{
+          if(!inView||document.hidden||one('dialog[open]'))return;
+          seen=true;
+          track('impression',get(slides[index].dataset.num),'home');
+        },500);
+      }
+    }
+    home.addEventListener('click',rememberScene,true);
+    addEventListener('pagehide',()=>{clearTimeout(exposure);rememberScene()});
+    addEventListener('pageshow',e=>{
+      if(e.persisted){playing=false;seen=false;schedule();registerExposure()}
+    });
+    one('.studioReader').addEventListener('close',registerExposure);
+    const pen=one('.missionCopy em svg');
+    function signature(){
+      if(motion.matches)return;
+      pen.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:480,easing:'ease-out'});
+    }
     function loadSlide(slide){
       all('img[data-src]',slide).forEach(img=>{
         img.src=img.dataset.src;delete img.dataset.src;
@@ -136,6 +192,26 @@
       openReader(book);
     }
     slides.forEach(slide=>{
+      const folio=one('.folio',slide),lens=one('.lens',folio);
+      let high;
+      folio.onpointermove=e=>{
+        if(e.pointerType!=='mouse'||!matchMedia('(hover:hover) and (min-width:821px)').matches||one('.pagePiece',folio))return;
+        const w=folio.clientWidth,h=folio.clientHeight;
+        const x=e.offsetX,y=e.offsetY;
+        if(!high){
+          const src=folio.dataset.original;
+          high=new Image();
+          high.onload=()=>{lens.style.backgroundImage='url("'+high.src+'")'};
+          if(!navigator.connection?.saveData)high.src=src;
+        }
+        const src=high.naturalWidth?high.src:one('img',folio).src;
+        lens.style.backgroundImage='url("'+src+'")';
+        lens.style.backgroundSize=(w*2.5)+'px '+(h*2.5)+'px';
+        lens.style.left=x+'px';lens.style.top=y+'px';
+        lens.style.backgroundPosition=(lens.clientWidth/2-x*2.5)+'px '+(lens.clientHeight/2-y*2.5)+'px';
+        lens.classList.add('visible');
+      };
+      folio.onpointerleave=()=>lens.classList.remove('visible');
       one('.gallery',slide).onclick=e=>{
         if(e.ctrlKey||e.metaKey||e.shiftKey||!openReader)return;
         e.preventDefault();previewSlide(slide);
@@ -160,6 +236,7 @@
       else timer.play();
     }
     function schedule(){
+      const sceneInterval=advances<slides.length?3000:6000;
       timer?.cancel();timer=null;clearTimeout(prefetch);
       if(playing&&!navigator.connection?.saveData)prefetch=setTimeout(()=>{
         if(inView&&!document.hidden)loadSlide(slides[wrap(index+1,slides.length)]);
@@ -172,7 +249,7 @@
       });
       if(!playing)return;
       timer=dots[index].firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:sceneInterval,fill:'forwards'});
-      timer.onfinish=()=>show(1);
+      timer.onfinish=()=>show(1,true);
       sync();
     }
     function flip(old,next,d){
@@ -201,7 +278,7 @@
       one('.labelrow',next).animate([{opacity:.4,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
       one('.flourish',next).animate([{opacity:0,translate:'0 10%'},{opacity:1,translate:'0 0'}],{duration:410,delay:170,fill:'backwards'});
     }
-    async function show(d){
+    async function show(d,automatic=false){
       const id=++request,k=wrap(index+d,slides.length),next=slides[k],old=slides[index];
       timer?.cancel();timer=null;
       if(k===index){schedule();return}
@@ -212,13 +289,17 @@
         return;
       }
       if(id!==request)return;
+      if(automatic&&(hover||!inView||document.hidden||!playing)){schedule();return}
+      if(automatic)advances++;
+      one('.lens',old).classList.remove('visible');
+      signature();
       const refocus=old.contains(document.activeElement);
       all('.pagePiece,.outgoing',home).forEach(n=>n.remove());
       old.hidden=true;next.hidden=false;
       mission.style.setProperty('--accent',next.dataset.accent);
       if(!motion.matches)flip(old,next,Math.sign(d));
       if(refocus)one('.gallery',next).focus({preventScroll:true});
-      index=k;
+      index=k;seen=false;registerExposure();
       one('output',deck).textContent=fmt(k+1)+' / '+fmt(slides.length);
       if(!playing)track('book_select',one('.buy',next).dataset,'home');
       schedule();
@@ -241,10 +322,11 @@
     };
     home.onpointerleave=()=>{home.style.removeProperty('--lean');hover=false;sync()};
     home.onfocusin=e=>{if(e.target.matches(':focus-visible')&&e.target!==pause){playing=false;schedule()}};
-    document.addEventListener('visibilitychange',sync);
+    document.addEventListener('visibilitychange',()=>{sync();registerExposure()});
     if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
-      inView=e.isIntersecting;mission.classList.toggle('resting',!inView);sync();
-    }).observe(home);
+      inView=e.intersectionRatio>=.35;mission.classList.toggle('resting',!inView);sync();registerExposure();
+    },{threshold:[0,.35]}).observe(home);
+    else registerExposure();
     motion.addEventListener('change',()=>{playing=false;schedule()});
     schedule();
   }

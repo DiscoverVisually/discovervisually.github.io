@@ -50,7 +50,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"living1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"living2" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"signature1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"signature1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -117,19 +117,21 @@ def showcase(i):
  b=books[i]
  accent,kind,hook=cues[i]
  src='/assets/cut-open-mining-truck.960.webp' if i==4 else f'/assets/living/{i}.webp'
+ original='/assets/pony-ford.webp' if i==0 else b['samples'][{4:0,13:3,1:1,2:1,14:2}[i]]
  first=i==featured[0]
  attr='fetchpriority="high" src' if first else 'data-src'
- art_src={4:'/assets/living/quarry.svg',1:'/assets/living/ranch.svg',2:'/assets/living/hangar.svg',0:'/assets/living/prairie.svg',13:'/assets/minis/world-13.webp'}.get(i,scene(i))
+ art_src=f'/assets/living/panorama-{i}.webp'
  title=esc(b['title'])
  label='Preview' if i==0 else 'Look inside'
+ arrow='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3M5 3h12v12"/></svg>'
  return f'''<div class="missionSlide" {'' if first else 'hidden'} data-num="{i}" data-accent="{accent}" style="--tint:{b['tone']}">
  <a class="gallery" href="{b['url']}#inside" aria-label="{label} · {title}" draggable="false">
  <span class="landscape" aria-hidden="true"><img {attr}="{art_src}" alt=""></span>
  <span class="flourish" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
- <span class="jacket"><img {attr}="{b['cover']}" alt="" draggable="false"></span>
- <span class="folio"><img {attr}="{src}" alt="" draggable="false"></span>
+ <span class="jacket"><span class="edge" aria-hidden="true"></span><img {attr}="{b['cover']}" alt="" draggable="false"></span>
+ <span class="folio" data-original="{original}"><img {attr}="{src}" alt="" draggable="false"><span class="paperDepth" aria-hidden="true"></span><span class="lens" aria-hidden="true"></span></span>
  <span class="inspect"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg>{label}</span></a>
- <div class="labelrow"><a href="{b['url']}"><small>{b['audience']} · {kind}</small><h2>{title}</h2><span>{hook}</span></a>{buy(i,'home').replace('↗','↗︎')}</div></div>'''
+ <div class="labelrow"><a href="{b['url']}"><small>{b['audience']} · {kind}</small><h2>{title}</h2><span>{hook}</span></a>{buy(i,'home').replace('<span>↗</span>',arrow)}</div></div>'''
 page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore visual history, science, stories and logic puzzles from an independent children’s publisher.',f'''
 <section class="mission"><div class="wrap scene">
 <div class="missionCopy"><small><i></i> Independent children’s publisher</small>

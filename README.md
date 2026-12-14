@@ -22,3 +22,24 @@ Edit scripts/experience.py for themes, synonyms, activities and preview informat
 ## Book page search and editorial checks
 
 Edit scripts/reader_guides.txt to change a book’s search title, summary, family reading prompt, questions and three related titles. Match the numeric key in scripts/catalog.py. Review the content against the current edition whenever its ASIN changes. Keep sample captions in scripts/reader_guides.py in the same order as the images. The build renders visible answers in native HTML disclosures and generates Book and BreadcrumbList JSON-LD from the same catalogue. Run npm run check:commerce after rebuilding to check links, preview counts, guide uniqueness and metadata.
+
+## Featured books on the homepage
+
+The first lap advances every three seconds, subsequent laps every six. The selected
+book is retained in browser history. The lens uses the full spread from
+data-original, which must correspond to the displayed preview. To update the
+art, replace the matching assets/living/panorama-{edition number}.webp.
+
+Use console.table(DVCommerceMetrics.heroReport()) to inspect this tab's session.
+Rows are grouped by book and viewport (mobile up to 820 CSS pixels). A scene
+counts after 500 ms at 35% visibility or more. Manual selections, sample opens,
+page changes and Amazon clicks have separate counts. The after-browse count
+requires navigating the preview for that title before clicking a hero or reader
+Amazon link on this page. Clicks per 100 views is a ratio, not a unique-visitor
+conversion rate. No purchase data is available.
+
+The local dataLayer queue exposes dv_hero_impression, dv_hero_book_select,
+dv_hero_sample_open, dv_hero_sample_browse and dv_hero_amazon_click, with
+book_id, device_type, placement and after_browse. No central collector is
+configured. Before enabling network analytics, update the privacy notice and
+configure consent as appropriate.
