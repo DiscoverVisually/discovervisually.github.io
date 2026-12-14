@@ -43,3 +43,7 @@ dv_hero_sample_open, dv_hero_sample_browse and dv_hero_amazon_click, with
 book_id, device_type, placement and after_browse. No central collector is
 configured. Before enabling network analytics, update the privacy notice and
 configure consent as appropriate.
+
+### Navigation and discovery
+
+Edit the shared header, age ranges, book section links and footer in `scripts/navigation.py`. Run `python -B scripts/build.py` after catalog changes. It also regenerates the inline search directory in `assets/homepage.js`. The reader age lasts for one tab session. Recent books and saved IDs stay in this browser. Shared links use a snapshot of numeric catalog IDs in `/books/?list=14.6`, so keep these IDs stable.

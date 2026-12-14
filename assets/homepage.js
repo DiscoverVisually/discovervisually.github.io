@@ -49,10 +49,12 @@
   const one = (selector, root=document) => root.querySelector(selector);
   const all = (selector, root=document) => [...root.querySelectorAll(selector)];
   const params = new URLSearchParams(location.search);
+  const finder=one('#finder');
   const menu = one('#menu'), nav = one('nav');
   function toggle(open) {
     menu.setAttribute('aria-expanded',String(open));
     nav.classList.toggle('open',open);
+    modalMenu(open);
     menu.textContent=open?'✕':'☰';
   }
   menu.onclick=()=>toggle(!nav.classList.contains('open'));
@@ -60,7 +62,7 @@
     if(e.key==='Escape' && nav.classList.contains('open')){toggle(false);menu.focus()}
   });
   document.addEventListener('click',e=>{
-    if(!e.target.closest('header')) toggle(false);
+    if(!e.target.closest('header')&&(nav.classList.contains('open')||one('.panel:not([hidden])')))toggle(false);
     const link=e.target.closest('a[data-id]');
     if(link)track('amazon_click',link.dataset,link.dataset.place,{path:location.pathname});
   });
@@ -78,7 +80,7 @@
     addEventListener('scroll',sync,{passive:true});
     addEventListener('resize',sync);
     addEventListener('pageshow',sync);
-    for(const node of [nav,one('dialog')]) new MutationObserver(sync).observe(node,{attributes:true});
+    for(const node of [nav,...all('dialog')]) new MutationObserver(sync).observe(node,{attributes:true});
     sync();
   }
   const books=JSON.parse(one('#library')?.textContent||'[]');
@@ -235,7 +237,7 @@
     deck.hidden=false;
     function sync(){
       if(!timer)return;
-      if(hover||document.hidden||!inView)timer.pause();
+      if(finder.open||hover||document.hidden||!inView)timer.pause();
       else timer.play();
     }
     function schedule(){
@@ -317,6 +319,8 @@
         ++request;playing=false;schedule();
       }
     };
+    finder.addEventListener('close',()=>{hover=false;sync();registerExposure()});
+    new MutationObserver(sync).observe(finder,{attributes:true,attributeFilter:['open']});
     home.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;sync()}};
     home.onpointermove=e=>{
       if(e.pointerType!=='mouse'||motion.matches)return;
@@ -454,12 +458,174 @@
     const [a,z=17]=b.age.replace('+','').split('–').map(Number);
     return !n||b.age===n||(+n>=a&&+n<=z);
   };
+  const directory=[{"num":4,"url":"/books/cut-open.html","age":"8–17","title":"CUT OPEN!","tags":"machines trucks engines engineering steam watch mechanics stem how things work trains","series":"CUT OPEN!","author":"Discover Visually","description":"What makes a truck the size of a house move? Look inside 40 machines, buildings and hidden systems.","categories":"1"},{"num":13,"url":"/books/pompeii-the-last-day.html","age":"8–17","title":"Pompeii: The Last Day","tags":"volcano eruption pompeii vesuvius romans ancient rome archaeology","series":"History Hunters","author":"Cole Walker","description":"You’ve arrived in Pompeii. Tomorrow, Vesuvius erupts. How would you spend your last day in the city?","categories":"0"},{"num":0,"url":"/books/the-girl-who-rode-the-pony-express.html","age":"8–12","title":"The Girl Who Rode the Pony Express","tags":"horses pony girl ponies adventure wild west riders mail cowgirl","series":"Once Upon a Ride","author":"Cole Walker","description":"The rider is sick. The telegraph is down. Can twelve-year-old Nell get the mail across the Sierra Nevada?","categories":"40"},{"num":1,"url":"/books/sudowho-horse-ranch.html","age":"8–12","title":"SudoWHO? Horse Ranch Mysteries","tags":"horses pony ponies animal detective sudoku farm horse ranch","series":"SudoWHO?","author":"Discover Visually","description":"Who braided pink flowers into Bandit’s mane? Join Biscuit for 27 cases at Clover Creek Ranch.","categories":"24"},{"num":2,"url":"/books/cut-open-world-war-ii.html","age":"8–17","title":"CUT OPEN! World War II in Europe","tags":"ww2 wwii world war 2 history engineering transport","series":"CUT OPEN!","author":"Discover Visually & Cole Walker","description":"Explore wartime Europe through 32 cutaway illustrations, from underground rooms in London to the factory floor.","categories":"01"},{"num":14,"url":"/books/battleships-puzzle-missions-pacific-war.html","age":"8–12","title":"Battleships Puzzle Missions: Pacific War","tags":"ships ww2 wwii world war 2 puzzle grids battleship logic naval pacific ocean","series":"Battleships Puzzle Missions","author":"Cole Walker","description":"Can you find the hidden fleet? Follow the clues through 26 logic missions inspired by Pacific history.","categories":"20"},{"num":6,"url":"/books/sparta.html","age":"8–17","title":"Sparta: The Last Runner of Thermopylae","tags":"greeks greece mythology spartans ancient school","series":"History Hunters","author":"Cole Walker","description":"You’re eleven, fast on your feet and new to Sparta. What happens when the city needs a runner?","categories":"04"},{"num":9,"url":"/books/alexander-the-great.html","age":"9–15","title":"Alexander the Great","tags":"greeks greece battle ancient maps","series":"Epic Battlefields","author":"Cole Walker","description":"How did a young king from a small kingdom change the ancient world? Follow Alexander’s journey on illustrated maps.","categories":"0"},{"num":12,"url":"/books/i-worked-at-alcatraz.html","age":"10–17","title":"I Worked at Alcatraz","tags":"detective escape prison mystery island","series":"History Hunters","author":"Cole Walker","description":"Three men vanished from an island prison. Follow the evidence and decide what might have happened.","categories":"02"},{"num":33,"url":"/books/i-worked-for-abraham-lincoln.html","age":"8–17","title":"I Worked for Abraham Lincoln","tags":"american presidents usa civil war","series":"History Hunters","author":"Cole Walker","description":"A message needs delivering. Step into the shoes of a young messenger in Lincoln’s wartime White House.","categories":"0"},{"num":34,"url":"/books/hindenburg-the-final-flight.html","age":"10+","title":"Hindenburg: The Final Flight","tags":"aviation planes disaster airship zeppelin","series":"History Hunters","author":"Cole Walker","description":"What was it like to cross the Atlantic in a floating hotel? Step aboard the Hindenburg on its final voyage.","categories":"01"},{"num":20,"url":"/books/mayflower.html","age":"8–12","title":"Mayflower: Four Lives, Your Choices","tags":"pilgrim thanksgiving ocean ship american history decisions adventure","series":"You Make History!","author":"Cole Walker","description":"Four lives. One voyage. Which choices will you make when a turn of the page changes the story?","categories":"04"},{"num":90,"url":"/books/you-but-roman.html","age":"8–17","title":"You, but ROMAN","tags":"romans funny soldiers ancient rome kindle ebook","series":"","author":"Cole Walker","description":"Caesar gets the glory. You get a mule named Cato and 5,680 days to wait for your farm.","categories":"04"},{"num":3,"url":"/books/sudowho-cat-hotel.html","age":"7–10","title":"SudoWHO? Cat Hotel Mysteries","tags":"animals kitten detective sudoku cats hotel","series":"SudoWHO?","author":"Discover Visually","description":"Someone is playing piano at three in the morning. Help Clementine solve 27 mysteries at the Grand Whiskers Hotel.","categories":"2"},{"num":7,"url":"/books/sudowho-greek-myths.html","age":"8–12","title":"SudoWHO? Greek Myth Mysteries","tags":"greek mythology gods detective sudoku ancient","series":"SudoWHO?","author":"Discover Visually","description":"Apollo’s cows are gone and the hoofprints point the wrong way. Investigate 27 puzzles drawn from Greek myths.","categories":"20"},{"num":8,"url":"/books/sudowho-bible.html","age":"7–10","title":"SudoWHO? Bible Mysteries","tags":"bible stories christian detective sudoku","series":"SudoWHO?","author":"Discover Visually","description":"Read the clues in 27 Bible stories and solve a picture puzzle in each one.","categories":"2"},{"num":11,"url":"/books/sudowho-animal.html","age":"7–10","title":"SudoWHO? Animal Detective","tags":"animal badger detective animals sudoku","series":"SudoWHO?","author":"Discover Visually","description":"One animal is hiding something. Can you spot the answer in a map full of suspects? Solve 27 animal mysteries.","categories":"2"},{"num":28,"url":"/books/new-york-city-through-time.html","age":"10+","title":"New York City Through Time","tags":"usa skyscrapers cities map travel manhattan","series":"Cities Through Time","author":"Cole Walker","description":"How did an island of forests and streams become a city of skyscrapers? Travel from 1600 to 2030.","categories":"30"},{"num":16,"url":"/books/mission-yellowstone.html","age":"7–14","title":"Mission Yellowstone","tags":"volcano geysers national parks animals bison road trip nature travel wildlife","series":"","author":"Discover Visually","description":"Turn a Yellowstone road trip into a series of explorer missions, from the first bison sighting to the last campfire.","categories":"32"},{"num":64,"url":"/books/pippin.html","age":"6–8","title":"Pippin the Hedgehog","tags":"forest hedgehog animals nature bedtime","series":"","author":"Discover Visually","description":"Pippin is four minutes old and already very sure of himself. Follow his nose through a story packed with real hedgehog facts.","categories":"43"},{"num":58,"url":"/books/hansel-and-gretel.html","age":"7–12","title":"Hansel and Gretel: The True Story","tags":"witch fairy tales story fantasy bakery","series":"","author":"Discover Visually","description":"Dorothy says she’s a baker who happens to own a gingerbread house. Give the witch a chance to tell her side.","categories":"4"},{"num":62,"url":"/books/5-drawing-worlds.html","age":"6–13","title":"5 Drawing Worlds","tags":"drawing kawaii art doodles chibi crafts","series":"","author":"Discover Visually","description":"How many ways can you draw one idea? Pick up a pencil and experiment with five styles, step by step.","categories":"5"},{"num":68,"url":"/books/math-workbook-grade-2.html","age":"6–9","title":"Math Workbook Grade 2","tags":"math maths grade 2 blocks addition subtraction","series":"","author":"Discover Visually","description":"Enter a block world where math moves the adventure forward. Each quest gives second graders a reason to practice.","categories":"5"},{"num":42,"url":"/books/money-myths.html","age":"10–17","title":"Money Myths Teens Fall For","tags":"finance money teens scams","series":"","author":"Discover Visually","description":"A free trial, an influencer’s tip, a tempting monthly payment. What does each one really cost?","categories":"65"},{"num":43,"url":"/books/the-ultimate-romantasy-yearbook.html","age":"Adult","title":"The Ultimate Romantasy Yearbook","tags":"romance dragons fantasy adult romantasy","series":"","author":"Discover Visually","description":"Follow the threads between favorite tropes, magical academies and dangerous bargains in a visual reader’s companion.","categories":"6"}]; // generated
+  const byNum=id=>directory.find(b=>b.num===Number(id));
+  const header=one('header'),lookup=one('#lookup');
+  const narrow=matchMedia('(max-width:980px)');
+  const drops=all('.drop');
+  function panels(selected){
+    drops.forEach(d=>{
+      one('button',d).setAttribute('aria-expanded',String(d===selected));
+      one('.panel',d).hidden=d!==selected;
+    });
+  }
+  function modalMenu(open){
+    all('main,footer,.recently').forEach(el=>el.inert=open);
+    if(open){menuArt();panels(drops[0]);nav.scrollTop=0;one('.mobileFind').focus()}
+    else panels();
+  }
+  function menuArt(){if(narrow.matches)all('#panel-books>div:first-child [data-pick]').forEach(a=>{if(!one('img',a)){const img=new Image();img.loading='lazy';img.alt='';img.src=a.dataset.art;a.prepend(img)}})}
+  narrow.addEventListener('change',()=>toggle(false));
+  let hoverDelay,hovered;
+  drops.forEach(d=>{
+    const button=one('button',d);
+    button.onclick=()=>{clearTimeout(hoverDelay);panels(hovered===d||one('.panel',d).hidden?d:null);hovered=null};
+    d.onpointerenter=e=>{
+      if(!narrow.matches&&e.pointerType==='mouse'){
+        clearTimeout(hoverDelay);hoverDelay=setTimeout(()=>{hovered=d;panels(d)},155);
+      }
+    };
+    d.onpointerleave=()=>{
+      clearTimeout(hoverDelay);
+      if(!narrow.matches&&!d.contains(document.activeElement))hoverDelay=setTimeout(()=>panels(),180);
+    };
+    d.onkeydown=e=>{
+      if(e.key==='Escape'){panels();button.focus();e.stopPropagation()}
+      if(e.target===button&&e.key==='ArrowDown'){e.preventDefault();panels(d);one('a',d).focus()}
+    };
+  });
+  header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget)&&!nav.classList.contains('open'))panels()});
+  header.addEventListener('keydown',e=>{
+    if(!nav.classList.contains('open')||e.key!=='Tab')return;
+    const items=all('button,a',header).filter(x=>x.offsetWidth);
+    if(e.shiftKey&&e.target===items[0]){e.preventDefault();items.at(-1).focus()}
+    if(!e.shiftKey&&e.target===items.at(-1)){e.preventDefault();items[0].focus()}
+  });
+  const pick=one('.navPick');
+  all('#panel-books [data-pick]').forEach(a=>{
+    a.onfocus=a.onpointerenter=()=>{
+      if(narrow.matches)return;
+      const b=byNum(a.dataset.pick);
+      pick.href=b.url;one('img',pick).src='/assets/covers/'+b.num+'.jpg';
+      one('strong',pick).textContent=b.title;
+      one('span span',pick).textContent=b.description.split(/(?<=[.?]) /)[0];
+    };
+  });
+  all('#nav a').forEach(a=>{
+    if(a.pathname===location.pathname&&a.search===location.search)a.setAttribute('aria-current','page');
+    a.onclick=()=>toggle(false);
+  });
+  const chapters=one('.chapters'),jump=all('.chapters a[href^="#"]');
+  let last=scrollY;
+  function follow(){
+    const y=Math.max(scrollY,0);
+    if(Math.abs(y-last)>6||y<90){
+      header.classList.toggle('away',y>last&&y>95&&!nav.classList.contains('open')&&!one('.panel:not([hidden])'));
+      last=y;
+    }
+    header.classList.toggle('compact',y>90);
+    if(chapters){
+      const active=jump.filter(a=>one(a.hash).getBoundingClientRect().top<=200).pop()||jump[0];
+      if(active.getAttribute('aria-current')!=='location'){
+        jump.forEach(a=>a.removeAttribute('aria-current'));
+        active.setAttribute('aria-current','location');
+        const line=active.parentNode;
+        line.scrollLeft=active.offsetLeft-line.offsetLeft-(line.clientWidth-active.offsetWidth)/2;
+      }
+    }
+  }
+  addEventListener('scroll',follow,{passive:true});follow();
+  function mini(b){
+    const a=document.createElement('a'),img=new Image(),label=document.createElement('span');
+    a.href=b.url;img.alt='';img.loading='lazy';img.src='/assets/minis/'+b.num+'.webp';
+    label.textContent=b.title;a.append(img,label);return a;
+  }
+  function recent(){
+    let ids=read('recent',[]).filter(n=>byNum(n));
+    const here=directory.find(b=>b.url===location.pathname);
+    if(here)ids=ids.filter(id=>id!==here.num);
+    all('.historyRow').forEach(row=>row.replaceChildren(...ids.slice(0,6).map(id=>mini(byNum(id)))));
+    one('.recently').hidden=!ids.length;
+    if(here)write('recent',[here.num,...ids].slice(0,6));
+  }
+  one('#forget').onclick=()=>{
+    try{localStorage.removeItem('dv-recent')}catch{}
+    all('.historyRow').forEach(row=>row.replaceChildren());
+    one('.recently').hidden=true;toast('History cleared');
+  };
+  addEventListener('pageshow',recent);
+  const preference='dv-reader-band',agePage=one('.ageIntro')?.dataset.age;
+  const ageChoices=['6–7','8–10','11–13','14–17','Adult'];
+  function chosen(){
+    try{const a=sessionStorage.getItem(preference);return ageChoices.includes(a)?a:''}catch{return ''}
+  }
+  function setAge(a){
+    try{sessionStorage.setItem(preference,a)}catch{}
+    const chip=one('#shopping');
+    chip.hidden=!a;
+    one('button',chip).textContent=(a==='Adult'?'Adult readers':'Shopping for ages '+a)+'  ×';
+    all('.card',one('#related')||document.createElement('div')).forEach(card=>{
+      card.style.order=a&&!matchesAge(byNum(card.dataset.num),a)?1:0;
+    });
+  }
+  function clearAge(){
+    setAge('');
+    if(agePage){location.assign('/books/');return}
+    const url=new URL(location.href);url.searchParams.delete('ages');
+    history.replaceState(null,'',url);location.reload();
+  }
+  one('#shopping button').onclick=clearAge;
+  all('[data-clear]').forEach(a=>a.onclick=()=>setAge(''));
+  setAge(agePage||chosen());
+  addEventListener('pageshow',e=>{if(e.persisted)setAge(agePage||chosen())});
+  const related=one('#related');
+  if(related){
+    const current=directory.find(b=>b.url===location.pathname);
+    const reasons=['Explore another moment in history.','See how another system works.','Follow a new set of clues.','Explore another place up close.','Step into another character’s shoes.','Try another hands-on activity.','Pick a new reading project.'];
+    all('.card',related).forEach(card=>{
+      const b=byNum(card.dataset.num),shared=[...b.categories].find(n=>current.categories.includes(n));
+      const intro=document.createElement('strong');
+      intro.textContent=b.series&&b.series===current.series?'More from '+b.series+'.':shared?reasons[shared]:'For a change of pace.';
+      one('p',card).prepend(intro);
+    });
+  }
+  function results(){
+    const q=lookup.value.trim().toLowerCase(),band=chosen();
+    const found=directory.filter(b=>match(b,q));
+    const score=b=>(band&&matchesAge(b,band)?5:0)+(q&&b.title.toLowerCase().includes(q)?3:0);
+    found.sort((a,b)=>score(b)-score(a));
+    one('.resultInfo').textContent=found.length?(q?found.length+(found.length===1?' result':' results'):'Explore the catalogue')+(band?' · '+band+' first':''):'No matches. Try “horses”, “history” or “age 9”.';
+    one('.results').replaceChildren(...found.map(b=>{
+      const a=mini(b),sub=document.createElement('small'),desc=document.createElement('span');
+      sub.textContent=b.age==='Adult'?'Adult readers':'Ages '+b.age;
+      desc.textContent=b.description;one('span',a).append(sub,desc);return a;
+    }));
+  }
+  lookup.oninput=results;
+  function searchOpen(){
+    if(nav.classList.contains('open'))menu.focus();
+    toggle(false);finder.showModal();results();lookup.focus();lookup.select();
+  }
+  all('.find').forEach(btn=>btn.onclick=searchOpen);
+  one('button',finder).onclick=()=>finder.close();
+  finder.onkeydown=e=>{
+    const rows=all('.results a'),idx=rows.indexOf(e.target);
+    if(e.key==='Enter'&&e.target===lookup){e.preventDefault();rows[0]?.click()}
+    if(['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();
+      (e.key==='ArrowDown'?rows[idx+1]||rows[0]:rows[idx-1]||lookup)?.focus();
+    }
+  };
+  finder.addEventListener('click',e=>{const r=finder.getBoundingClientRect();if(e.target===finder&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))finder.close()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!one('dialog[open]')&&!e.target.matches('input,textarea,select')){e.preventDefault();searchOpen()}
+  });
   const worlds=one('.worlds');
   if(worlds){
     const tiles=all('.world'),tabs=all('.bands button');
     function selectBand(band){
       if(!tabs.some(t=>t.dataset.band===band))band='';
-      try{sessionStorage.setItem('dv-reader-band',band)}catch{}
+      setAge(band);
       tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.band===band)));
       const total=new Set();
       let count=0;
@@ -481,7 +647,7 @@
         }));
       });
       one('.atlas').dataset.count=count;
-      one('.wend output').textContent=band?total.size+' books for ages '+band:'';
+      one('.wend output').textContent=band==='Adult'?'Adult readers':band?total.size+' books for ages '+band:'';
     }
     let initial='';
     try{initial=sessionStorage.getItem('dv-reader-band')}catch{}
@@ -506,7 +672,8 @@
     });
   }
   function match(b,q){
-    const text=(b.title+' '+b.tags+' '+b.series+' '+b.author+' '+b.description).toLowerCase();
+    const topics=['history historical adventures','science engineering machines technical','logic puzzles mysteries detective','nature places travel','stories fiction','creative learning','teens grown ups'];
+    const text=([...b.categories].map(i=>topics[i]).join(' ')+' '+b.title+' '+b.tags+' '+b.series+' '+b.author+' '+b.description).toLowerCase();
     const num=q.match(/\b(1[0-7]|[6-9])\s*(?:[- ]?years?[- ]?old|yo|yrs?)\b|\bage(?:s|d)?\s*(1[0-7]|[6-9])\b/);
     if(num&&!matchesAge(b,num[1]||num[2]))return false;
     return q.replace(num?.[0]||'','').split(/[^a-z0-9]+/).filter(t=>t&&!/^(gift|for|a|an|the|kids?|girls?|boys?|books?|about|and|my|who|love|loves)$/.test(t)).every(t=>text.includes(t.replace(/s$/,'')));
@@ -529,7 +696,25 @@
       }
     }
     let active=previous?.active||params.get('book')||'battleships-puzzle-missions-pacific-war';
-    if(params.has('saved'))mode='grid';
+    const shared=shelf&&params.has('list')?new Set(params.get('list').split('.').filter(n=>/^\d+$/.test(n)&&byNum(n)).map(Number)):null;
+    const personal=params.has('saved')&&!shared;
+    if(personal||shared)mode='grid';
+    if(personal){
+      const listUrl=()=>location.origin+'/books/?list='+[...saved].join('.');
+      one('#copyList').onclick=async()=>{
+        try{await navigator.clipboard.writeText(listUrl());toast('Wishlist link copied')}
+        catch{prompt('Copy your wishlist link',listUrl())}
+      };
+      one('#sendList').hidden=!navigator.share;
+      one('#sendList').onclick=async()=>{
+        try{await navigator.share({title:'My Discover Visually wishlist',url:listUrl()})}
+        catch(e){if(e.name!=='AbortError')one('#copyList').click()}
+      };
+    }
+    if(!previous&&!params.has('ages')&&!shared&&!personal&&!params.has('gift')&&!params.has('book')&&chosen()&&(shelf||bandPage)){
+      if(cards.some(c=>matchesAge(get(c.dataset.num),chosen())))age.value=chosen();
+    }
+    if(personal||shared)age.value='';
     const row=one('.row'),range=one('.seek input'),picked=one('.picked');
     const mobileShelf=matchMedia('(max-width:760px)');
     const volumes=new Map();
@@ -645,7 +830,7 @@
       if(v==='grid')one('.card[data-num="'+list[pos]?.num+'"]')?.classList.add('current');
     }
     function setupShelf(){
-      if(params.has('saved'))one('#catalog').textContent='Saved books';
+      if(shared||personal)one('#catalog').textContent=shared?'Shared wishlist':'Saved books';
       one('#shelfmode').onclick=()=>layout('shelf');one('#gridmode').onclick=()=>layout('grid');
       one('.prev').onclick=()=>move(-1);one('.next').onclick=()=>move(1);
       range.oninput=()=>move(+range.value-pos-1,true);
@@ -702,7 +887,7 @@
       list=[];
       cards.forEach(card=>{
         const b=get(card.dataset.num);
-        const ok=(!params.has('saved')||saved.has(b.num))&&matchesAge(b,age.value)&&b.categories.includes(interest.value)&&match(b,query.value.trim().toLowerCase())&&(!recommendations||recommendations.includes(b));
+        const ok=(!shared||shared.has(b.num))&&(!personal||saved.has(b.num))&&matchesAge(b,age.value)&&b.categories.includes(interest.value)&&match(b,query.value.trim().toLowerCase())&&(!recommendations||recommendations.includes(b));
         card.hidden=!ok;card.classList.remove('current');
         if(ok)list.push(b);
       });
@@ -714,7 +899,7 @@
         if(age.value)url.searchParams.set('ages',age.value);
         else url.searchParams.delete('ages');
         if(url.href!==location.href)history.replaceState(history.state,'',url);
-        try{sessionStorage.setItem('dv-reader-band',age.value.includes('–')?age.value:'')}catch{}
+        if(params.has('ages'))setAge(ageChoices.includes(age.value)?age.value:'');
         stack.replaceChildren(...list.slice(0,3).map(b=>{
           const link=document.createElement('a'),book=document.createElement('span'),cover=new Image();
           link.href=b.url;book.className='book';cover.alt=b.title+' cover';cover.src=b.cover;
@@ -724,6 +909,7 @@
         if(!n)out.textContent='No matches. Try another age or reset.';
       }
       if(!shelf)return;
+      one('#wishTools').hidden=!personal||!saved.size;
       const empty=one('#empty');
       empty.hidden=!!n;
       empty.innerHTML=params.has('saved')&&!saved.size?'<h2>Your list is empty.</h2><p>Tap the heart on a book to keep it here.</p><a class="dark" href="/books/">Browse all books →</a>':'<p>Try another age or interest, or reset your search.</p><a class="more" href="/books/">Show all books →</a>';
@@ -743,8 +929,11 @@
       one('#interest option').textContent='Interests';
       grid.hidden=true;
     }
-    if(params.has('gift')&&shelf){setupShelf();return} filters.hidden=false;filters.oninput=refresh;
-    filters.onreset=()=>requestAnimationFrame(refresh);
+    if(params.has('gift')&&shelf){setupShelf();return} filters.hidden=false;filters.oninput=e=>{
+      if(e.target===age&&!personal&&!shared)setAge(ageChoices.includes(age.value)?age.value:'');
+      refresh();
+    };
+    filters.onreset=()=>{if(!personal&&!shared)setAge('');requestAnimationFrame(refresh)};
     filters.onsubmit=e=>e.preventDefault();
     if(shelf)setupShelf();
     addEventListener('pageshow',e=>{if(e.persisted)refresh()});refresh();
@@ -753,12 +942,14 @@
     const panel=one('#wizard'),heading=one('.storehead'),grid=one('.store .grid');
     let answers=[];
     const questions=[
-      ['How old are they?',[['6–7',64],['8–9',1],['10–12',14],['13–17',42]]],
+      ['How old are they?',[['6–7',64],['8–10',1],['11–13',14],['14–17',42]]],
       ['What do they love?',[['Horses',0],['Machines',4],['History',13],['Animals',64],['Mysteries',3],['Science',16],['Drawing',62],['Stories',58]]],
       ['What would they rather do?',[['Read a story',0],['Solve a puzzle',14],['Explore pictures',4],['Learn facts',28]]]
     ];
     const interests=[[0,1],[4,2,34],[13,33,6,9,20,28,12,34,90,14,2],[64,16,11,3,1,0],[12,3,11,7,1,8,14],[4,16,64,2,34],[62,68],[58,0,64,6,20,90]];
     const prefs=[[0,6,20,58,64,90,33],[14,1,3,7,8,11,68,12],[4,2,28,62,64,13,16,9],[16,28,13,4,42,2,34,9,33]];
+    const initial=questions[0][1].findIndex(x=>x[0]===chosen());
+    if(initial>=0)answers=[initial];
     panel.hidden=false;
     function ask(){
       const n=answers.length;
@@ -768,7 +959,7 @@
       questions[n][1].forEach(([name,i],v)=>{
         const btn=document.createElement('button');
         btn.innerHTML='<strong>'+name+'</strong><img alt="" src="/assets/scenes/'+i+'.webp">';
-        btn.onclick=()=>{answers.push(v);answers.length===3?results():ask()};
+        btn.onclick=()=>{if(n===0)setAge(name);answers.push(v);answers.length===3?results():ask()};
         one('.topics',panel).append(btn);
       });
       if(n)one('.topics button',panel).focus({preventScroll:true});

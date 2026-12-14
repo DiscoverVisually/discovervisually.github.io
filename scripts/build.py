@@ -22,9 +22,14 @@ for (i,asin,age,pages),line in zip(editions,stories,strict=True):
  books[i]=dict(num=i,preview=mode,tone=tones.get(i,groups[int(cats[0])][4]),tags=tags[i],id=key,url='/books/'+key+'.html',amazon='https://www.amazon.com/dp/'+asin,cover=f'/assets/covers/{i}.jpg',title=name,age=age,audience='Ages '+age if age!='Adult' else 'Adult readers',categories=cats,series=ser,description=pitch,facts=facts,samples=spreads,author=by,format=f'Paperback · {pages} pages' if pages else 'Kindle eBook')
 Path('assets/catalog-data.js').write_text('window.DV_BOOKS = '+json.dumps(list(books.values()),ensure_ascii=False,indent=2)+';\n')
 brand='<a class="brand" href="/"><img src="/assets/mark.webp" width="38" height="38" alt="">Discover Visually</a>'
-nav='<a href="/books/">All books</a><a href="/collections/">Interests</a><a href="/collections/series/">Series</a><a href="/about/">Our studio</a><a href="/books/?saved=1" class="saved">♡ Saved</a>'
-gift='<a class="gift" href="/books/?gift=1">Find a gift ↗</a>'
-contact='<a href="mailto:hello@discovervisually.com">hello@discovervisually.com</a>'
+from navigation import chrome,ages,age_url,fits,chapterbar
+contact='<a href="mailto:hello@discovervisually.com">hello@<wbr>discovervisually.com</a>'
+top,bottom=chrome(books,groups,series,seriesurl,brand,contact)
+# Keep one cacheable search index across all pages.
+js=Path('assets/homepage.js')
+directory=[{k:b[k] for k in ('num','url','age','title','tags','series','author','description','categories')} for b in books.values()]
+payload=json.dumps(directory,ensure_ascii=False,separators=(',',':'))
+js.write_text(re.sub(r'  const directory=.*?; // generated',lambda _: '  const directory='+payload+'; // generated',js.read_text()))
 def page(url,title,desc,body,pic=4,detail=False):
  if url!='/404.html':urls.append(url)
  b=books[pic]
@@ -50,11 +55,11 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"signature2" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"signature2" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v=paths1"><script defer src="/assets/homepage.js?v=paths1"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
+{top}
 <main id="main">{body}</main><div role="status" id="notice"></div>
-<footer><div class="wrap"><div class="bar">{brand}{nav}</div><div class="bar"><span>© Discover Visually</span>{contact}<a href="/reader-list/">Reader list</a><a href="/privacy/">Privacy</a></div></div></footer>
+{bottom}
 </body></html>''')
  path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines())+"\n")
 def img(i,lazy=True):
@@ -84,7 +89,7 @@ def heading(name,link,label):return f'<div class="sectionhead"><h2>{name}</h2><a
 bands=['6–7','8–10','11–13','14–17']
 def worlds(tag):
  hooks=['For kids who wish they could travel through time.','For kids who take things apart to see how they work.','For kids who always spot the missing clue.','For kids who want to explore every corner of Earth.','For kids who get lost in a good story.','For kids who can’t put their pencils down.','For the older readers on your list.']
- tabs=''.join(f'<button data-band="{x}" aria-pressed="{str(not x).lower()}">{x or "All ages"}</button>' for x in ['']+bands)
+ tabs=''.join(f'<button data-band="{x}" aria-pressed="{str(not x).lower()}">{x or "All ages"}</button>' for x in ['']+bands+['Adult'])
  tiles=[]
  for j,(_,name,_,i,c) in enumerate(groups):
   ids=[i]+[k for k,b in books.items() if k!=i and str(j) in b['categories']]
@@ -149,12 +154,12 @@ page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore v
 <section class="wrap block">{heading('Find a gift','/books/?gift=1','Choose by age')}<p>From a first chapter book to a challenge for a seasoned puzzle solver. Pick an age and an interest to see what fits.</p></section>
 <section class="wrap block">{heading('From our studio','/about/','Meet the studio')}<p>We build books around the details kids notice. A clue in a hoofprint. A bakery on a Roman street. A train beneath the pavement.</p><a class="more" href="/reader-list/">Hear about new books →</a></section>''')
 def filters(allbooks=False,world=False):
- ranges="".join(f'<option value="{x}">Ages {x}</option>' for x in bands) if world else ""
+ ranges="".join(f'<option value="{x}">Ages {x}</option>' for x in bands) if world or allbooks else ""
  options=''.join(f'<option value="{j}">{g[1]}</option>' for j,g in enumerate(groups))
  return f'''<form id="filters" hidden><label>Reader age<select id="age"><option value="">All ages</option>{ranges}{''.join(f'<option value="{n}">Age {n}</option>' for n in range(6,18))}<option value="Adult">Adults</option></select></label>
  <label {'' if allbooks else 'hidden'}>Interest<select id="interest"><option value="">All interests</option>{options}</select></label>
  <label>Search<input type="search" placeholder="Title, topic or author" id="query"></label><button type="reset">Reset</button><output aria-live="polite"></output></form>'''
-page('/books/','All books','Choose an illustrated book by age, interest or author.',f'''<section class="wrap store"><div id="wizard" hidden></div><div class="storehead"><h1 id="catalog">All <em>books</em></h1><button id="surprise" hidden><svg viewBox="0 0 24 24"><path d="M10 3Q10 11 2 12Q10 12 10 21Q11 12 19 12Q11 11 10 3ZM19 2V8M16 5H22"/></svg>Surprise me</button>{filters(True)}{toolbar()}</div>{shelf()}<div id="empty" hidden></div>{grid(books)}{preview(None,buy)}</section>''',14)
+page('/books/','All books','Choose an illustrated book by age, interest or author.',f'''<section class="wrap store"><div id="wizard" hidden></div><div class="storehead"><h1 id="catalog">All <em>books</em></h1><button id="surprise" hidden><svg viewBox="0 0 24 24"><path d="M10 3Q10 11 2 12Q10 12 10 21Q11 12 19 12Q11 11 10 3ZM19 2V8M16 5H22"/></svg>Surprise me</button>{filters(True)}{toolbar()}</div>{shelf()}<div id="wishTools" hidden><button id="sendList">Share wishlist</button><button id="copyList">Copy link</button></div><div id="empty" hidden></div>{grid(books)}{preview(None,buy)}</section>''',14)
 page('/collections/','Explore by interest','Find books about history, engineering, mysteries, places and more.',worlds('h1'))
 def listing(url,name,ids,desc,color,label,back):
  world=next((f'--world-name:world-{j};' for j in range(len(groups)) if url==collection(j)), '')
@@ -166,6 +171,11 @@ for j,(_,name,desc,i,color) in enumerate(groups):
  listing(collection(j),name,[i]+[k for k,b in books.items() if k!=i and str(j) in b['categories']],desc,color,'All interests','/collections/')
 for url,name,ids in [('children','Books for kids',list(books)[:-2]),('romantasy','Romantasy',[43])]:
  listing('/collections/'+url+'/',name,ids,books[ids[0]]['description'] if len(ids)==1 else 'Find the next book for a curious young reader.','#ffcf98','All interests','/collections/')
+for band,nickname,cover,blurb in ages:
+ ids=[cover]+[i for i,b in books.items() if i!=cover and fits(b,band)]
+ title='Books for ages '+band if band!='Adult' else 'Books for adults'
+ page(age_url(band),title+' · '+nickname,blurb,f'''<section class="banner illustrated ageIntro" data-age="{band}" style="--scene:url({scene(cover)});--tone:{books[cover]['tone']}"><div class="wrap split"><div><small>{nickname}</small><h1>{title}</h1><p>{blurb}</p><a class="dark" href="#choices">Explore {len(ids)} {'books' if len(ids)>1 else 'book'} ↓</a></div><div class="stack">{''.join(f'<a href="{books[i]["url"]}">{art(i)}</a>' for i in ids[:3])}</div></div></section>
+ <section class="wrap block" id="choices"><div class="ageTabs">{''.join(f'<a href="{age_url(a)}" aria-current="{str(a==band).lower()}">{a}</a>' for a,*_ in ages)}<a href="/books/" data-clear>All ages</a></div>{grid(ids)}</section>''',cover)
 links=''
 for name,ids in series.items():
  i=ids[0];color=groups[int(books[i]['categories'][0])][4]
@@ -193,7 +203,7 @@ for i,b in books.items():
  <section class="banner illustrated"><div class="wrap split lead"><div class="copy"><small>{trail}</small><h1>{name}</h1><p>{pitch}</p>
  <strong>{b['audience']} · {b['format']}</strong><div class="actions">{buy(i,'hero')}{second}</div><div class="extras">{save(i)}<a href="#faq">Reader FAQ ↓</a><button class="share">Share ↗</button>{'<a href="#try">Try it ↓</a>' if i in activities else ''}</div></div>
  <a href="#inside" class="front" style="--cover-name:cover-{i}">{art(i)}</a></div></section>
- <div class="wrap"><section class="block" id="why"><div class="guideIntro"><div><small>By {esc(b['author'])}</small><h2>What’s inside?</h2></div><p>{esc(guide['summary'])}</p></div><ol class="dv-hero-benefits">{details}</ol></section>
+ {chapterbar(i,buy,i in activities)}<div class="wrap"><section class="block" id="why"><div class="guideIntro"><div><small>By {esc(b['author'])}</small><h2>What’s inside?</h2></div><p>{esc(guide['summary'])}</p></div><ol class="dv-hero-benefits">{details}</ol></section>
  <section class="block viewer" id="inside" data-num="{i}"><small>{b['preview']} · Tap to enlarge</small><h2>{'Take a closer look.' if sample else name}</h2>
  <div class="pageframe">{reader}</div>{controls(len(sample))}<p class="note">{'Selected spreads from the book.' if b['preview']=='Sample pages' else 'Selected artwork from the studio. The printed layout may differ.' if b['preview']=='Illustration gallery' else 'An illustrated introduction created for this website. The book has its own artwork and layout.'}</p>{preview(i,buy)}</section>
  {('<section id="try" class="block" data-play="'+activities[i]+'"></section>') if i in activities else ''}
@@ -202,12 +212,12 @@ for i,b in books.items():
  <div class="discuss"><small>{'For your book club' if i==43 else 'Ask your reader'}</small><p>{esc(guide['prompt'])}</p></div></div>
  <div class="answers">{faq}</div></section>
  <section class="block finish">{img(i)}<div><small>{b['author']}</small><h2>{name}</h2><p>{b['audience']} · {b['format']} · English</p><div class="actions">{buy(i,'final')}{kindle}</div></div></section>
- <section class="block">{heading('Keep exploring','/books/','All books')}{grid(more,True)}</section></div>
+ <section class="block" id="related">{heading('More for this reader','/books/','All books')}{grid(more,True)}</section></div>
  <aside hidden>{img(i)}<strong>{name}</strong>{buy(i,'mobile')}</aside></div>''',i,True)
 def info(url,title,desc,html):
  page(url,title,desc,f'<article class="wrap block prose"><small>Discover Visually</small><h1>{title}</h1><p>{desc}</p>{html}</article>')
 info('/about/','Our studio','Discover Visually is an independent publisher of illustrated books for curious kids and the people who read with them.',f'''{spread(4)}<h2 id="approach">Start with a question.</h2><p>How does a truck carry a mountain of rock? A cutaway lets a reader follow the answer from the engine to the wheels. In a history book, the way in might be a shopping list from a market in Pompeii.</p><h2>Meet our books.</h2><p>Cole Walker brings young readers into the past through stories, maps and decisions. Discover Visually explores science, nature and the logic behind a good mystery.</p><a class="dark" href="/books/">Explore the books →</a><p>Write to us at {contact}.</p>''')
 info('/reader-list/','The reader list','Occasional notes for grown-ups about new books and sample pages.',f'''<form action="https://formsubmit.co/hello@discovervisually.com" method="POST"><input type="hidden" name="_next" value="{base}/reader-list/?joined=1"><input type="hidden" name="_subject" value="New Discover Visually Reader List signup"><label>Email address<input name="email" type="email" autocomplete="email" required></label><button class="dark">Join the list →</button></form><p>By joining, you agree to receive book news. You can unsubscribe by email at any time. <a class="more" href="/privacy/">Privacy</a></p>''')
-info('/privacy/','Privacy','We use anonymous session counters to understand book views, sample browsing and Amazon clicks on this device.',f'''<p>These counts stay in the current browser session. They contain book and button information and are not sent to an analytics service. Age and interest filters run locally. Saved books and your catalogue layout are kept in this browser until you remove them or clear site data.</p><h2>Reader list</h2><p>FormSubmit forwards your email to us if you subscribe. We use it only for book news. To unsubscribe or request deletion, email {contact}.</p><h2>Other services</h2><p>GitHub Pages may process technical data such as IP addresses and request logs for hosting and security. Amazon links open in a new tab. Your activity there is subject to Amazon’s terms and privacy policy.</p>''')
+info('/privacy/','Privacy','We use anonymous session counters to understand book views, sample browsing and Amazon clicks on this device.',f'''<p>These counts stay in the current browser session. They contain book and button information and are not sent to an analytics service. Age preferences last for this tab. The last six book visits are stored on this device until you clear history in the recent books section. A shared wishlist link contains the selected book numbers and anyone with that link can see the list. Saved books and your catalogue layout are kept in this browser until you remove them or clear site data.</p><h2>Reader list</h2><p>FormSubmit forwards your email to us if you subscribe. We use it only for book news. To unsubscribe or request deletion, email {contact}.</p><h2>Other services</h2><p>GitHub Pages may process technical data such as IP addresses and request logs for hosting and security. Amazon links open in a new tab. Your activity there is subject to Amazon’s terms and privacy policy.</p>''')
 info('/404.html','Page not found','This page may have moved.','<a class="dark" href="/books/">Explore all books →</a>')
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{base+url}</loc></url>\n' for url in urls)+'</urlset>\n')
