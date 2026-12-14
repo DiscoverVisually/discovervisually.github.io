@@ -982,6 +982,71 @@
     }
     ask();
   }
+  const gear=(x,y,r)=>'<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="#dea83b" stroke="#996821" stroke-dasharray="6 6" stroke-width="10"/><circle r="'+(r-8)+'" fill="#fff2cc"/><path d="M-'+r+' 0H'+r+'M0 -'+r+'V'+r+'" stroke="#b57f29" stroke-width="6"/><circle r="6" fill="#1e4652"/></g>';
+  function watch(face){
+    return '<svg viewBox="0 0 380 250"><rect x="145" width="90" height="250" rx="8" fill="#723e2a"/><circle cx="190" cy="125" r="103" fill="#d0dbd9" stroke="#1b4549" stroke-width="6"/><circle cx="190" cy="125" r="91" fill="#14373c"/>'+(face?'<path d="M190 125L151 90M190 125L247 101" stroke="white" stroke-width="6" stroke-linecap="round"/><circle cx="190" cy="125" r="7" fill="#fcbd32"/><circle cx="190" cy="125" r="81" fill="none" stroke="#fff4dd" stroke-dasharray="3 39.411" stroke-width="10"/>':gear(166,99,44)+gear(220,154,29)+gear(162,171,24)+gear(239,96,23))+'</svg>';
+  }
+  const missions=one('#missions');
+  if(missions){
+    const choices=all('.taskPicker button',missions);
+    function activate(tab){
+      choices.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===tab)));
+      const panel=document.getElementById(tab.getAttribute('aria-controls'));
+      all('.trial',missions).forEach(el=>el.hidden=el!==panel);
+      const art=one('.taskArt',panel),answers=one('.answers',panel),result=one('.verdict',panel);
+      if(art.childElementCount)return;
+      const done=msg=>{
+        result.textContent=msg;
+        panel.classList.add('solved');
+      };
+      if(panel.dataset.task==='cats'){
+        art.innerHTML='<img src="/assets/scenes/3.webp" alt="An orange kitten playing with a feather, a gray striped kitten reaching up and a black and white kitten in a box.">';
+        ['Orange','Gray','Black & white'].forEach((name,i)=>{
+          const btn=document.createElement('button');
+          btn.textContent=name;
+          btn.onclick=()=>{
+            if(i===1){
+              done('Case solved! Only the gray kitten fits both clues.');
+              btn.classList.add('correct');
+              all('button',answers).forEach(b=>b.disabled=true);
+            }else result.textContent=i?'Look again. This kitten is in the box.':'Check the feather by the orange kitten’s paw.';
+          };
+          answers.append(btn);
+        });
+      }else if(panel.dataset.task==='market'){
+        art.innerHTML='<div class="bazaar"><img src="/assets/pompeii-interior-street.960.webp" alt="A street market in Pompeii"></div>';
+        let found=0;
+        for(const [name,x,y] of [['Donkey',47,67],['Bread',13,64],['Fruit',32,75]]){
+          const btn=document.createElement('button');
+          btn.style.left=x+'%';btn.style.top=y+'%';
+          btn.setAttribute('aria-label',name);
+          btn.onclick=()=>{
+            btn.disabled=true;btn.textContent='✓';
+            result.textContent=name+' found! '+(++found)+' of 3';
+            if(found===3)done('All three found! Follow Lucia through the city.');
+          };
+          one('.bazaar',art).append(btn);
+        }
+        art.onclick=e=>{if(found<3&&!e.target.closest('button'))result.textContent='Look near the stalls on the left and the cart in the middle.'};
+      }else{
+        art.innerHTML='<div class="compare">'+watch(false)+watch(true)+'</div><input aria-label="Slide left to reveal the gears" type="range" min="0" max="100" value="82">';
+        const slider=one('input',art);
+        slider.oninput=()=>{
+          art.style.setProperty('--divider',slider.value+'%');
+          if(+slider.value<=12)done('All four gears revealed! The smallest is at the top right.');
+        };
+        slider.oninput();
+      }
+    }
+    choices.forEach(btn=>btn.onclick=()=>activate(btn));
+    missions.hidden=false;
+    if('IntersectionObserver' in window){
+      const lazy=new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting){activate(one('[aria-pressed=true]',missions));lazy.disconnect()}
+      },{rootMargin:'450px'});
+      lazy.observe(missions);
+    }else activate(choices[0]);
+  }
   const game=one('[data-play]');
   if(game){
     const type=game.dataset.play;
@@ -1041,10 +1106,6 @@
     }else if(type==='city'||type==='watch'){
       const city=type==='city';
       title(city?'From Manahatta to Manhattan':'Beneath the dial',city?'Slide between two views of New York, in 1609 and the 2010s.':'Slide the dial away to reveal the movement of a mechanical watch.');
-      const gear=(x,y,r)=>'<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="#dea83b" stroke="#996821" stroke-dasharray="6 6" stroke-width="10"/><circle r="'+(r-8)+'" fill="#fff2cc"/><path d="M-'+r+' 0H'+r+'M0 -'+r+'V'+r+'" stroke="#b57f29" stroke-width="6"/><circle r="6" fill="#1e4652"/></g>';
-      function watch(face){
-        return '<svg viewBox="0 0 380 250"><rect x="145" width="90" height="250" rx="8" fill="#723e2a"/><circle cx="190" cy="125" r="103" fill="#d0dbd9" stroke="#1b4549" stroke-width="6"/><circle cx="190" cy="125" r="91" fill="#14373c"/>'+(face?'<path d="M190 125L151 90M190 125L247 101" stroke="white" stroke-width="6" stroke-linecap="round"/><circle cx="190" cy="125" r="7" fill="#fcbd32"/><circle cx="190" cy="125" r="81" fill="none" stroke="#fff4dd" stroke-dasharray="3 39.411" stroke-width="10"/>':gear(166,99,44)+gear(220,154,29)+gear(162,171,24)+gear(239,96,23))+'</svg>';
-      }
       area.innerHTML='<div class="compare">'+(city?'<img alt="2010s" src="/assets/nyc-modern.webp"><img alt="1609" src="/assets/nyc-hudson.webp">':watch(false)+watch(true))+'</div><input type="range" min="0" max="100" value="50" aria-label="Move comparison divider">';
       one('input',area).oninput=e=>{
         area.style.setProperty('--divider',e.target.value+'%');

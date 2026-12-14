@@ -50,12 +50,13 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
+ revision="series1" if url=="/" else "paths1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v=paths1"><script defer src="/assets/homepage.js?v=paths1"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={revision}"><script defer src="/assets/homepage.js?v={revision}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 {top}
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -118,6 +119,39 @@ cues={
  2:('#365979','Illustrated history','How did a car factory start making planes?'),
  14:('#007985','Logic puzzles','26 missions. Can you find the fleet?')
 }
+def signatures():
+ panels=[]
+ for ids,art,tone,line in [
+  ([6,34,13],'living/panorama-13','clay','History told from the inside.'),
+  ([11,3,1],'scenes/1','pine','Every puzzle hides a mystery.'),
+  ([2,4],'scenes/4','blue','See what’s really inside.')]:
+  name=books[ids[-1]]['series']
+  assert all(i in series[name] for i in ids)
+  jackets=''.join(f'<img loading="lazy" decoding="async" src="{books[i]["cover"]}" alt="">' for i in ids)
+  panels.append(f'''<a href="{seriesurl(name)}" class="signature {tone}">
+   <img class="setting" loading="lazy" src="/assets/{art}.webp" alt="">
+   <span class="volumes">{jackets}</span>
+   <h3>{name}</h3><span>{line}</span><b>Explore {len(series[name])} books <span aria-hidden="true">→</span></b></a>''')
+ return f'''<section id="series" class="block wrap">
+ {heading('Our <em>signature</em> series','/collections/series/',f'Explore all {len(series)} series')}
+ <div class="trilogy">{''.join(panels)}</div></section>'''
+
+def trials():
+ prompts=[
+  (3,'Cat Hotel','Who hid the key?','The kitten who hid the key has stripes. It wasn’t playing with the feather or hiding in the box. Which kitten was it?'),
+  (13,'Pompeii','Market day in Pompeii','Lucia needs three things for her trip. Tap the donkey, the loaves of bread and the basket of red fruit.'),
+  (4,'Inside a watch','What makes it tick?','Drag the slider to the left until you can see all four gears. Can you spot the smallest one?')]
+ controls=''.join(f'<button aria-pressed="{str(not n).lower()}" aria-controls="trial-{i}">{label}</button>' for n,(i,label,*_) in enumerate(prompts))
+ panels=''
+ for i,label,title,clue in prompts:
+  b=books[i]
+  panels+=f'''<div class="trial" id="trial-{i}" data-task="{activities[i]}" {'hidden' if i!=3 else ''}>
+   <div class="taskArt"></div><div class="brief"><small>{esc(b['series'])} · Web exclusive</small>
+   <h3>{title}</h3><p>{clue}</p><div class="answers"></div>
+   <div class="verdict" role="status"></div><a class="toBook" href="{b['url']}"><img loading="lazy" src="/assets/minis/{i}.webp" alt=""><span>{esc(b['title'])}<strong>Explore the book →</strong></span></a></div></div>'''
+ return f'''<section id="missions" hidden><div class="wrap block"><div class="sectionhead"><h2>Try a <em>mission.</em></h2>
+ <div role="group" aria-label="Choose a mission" class="taskPicker">{controls}</div></div>{panels}</div></section>'''
+
 def showcase(i):
  b=books[i]
  accent,kind,hook=cues[i]
@@ -149,8 +183,8 @@ page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore v
 <div class="deck" hidden><button aria-label="Previous book">←</button><output aria-live="off">01 / 06</output><div id="progress"></div><button id="pause" aria-label="Pause slideshow"></button><button aria-label="Next book">→</button></div>
 </section></div></section>{preview(None,buy)}
 {worlds('h2')}
-<section class="wrap block">{heading('Six to start with','/books/','All 25 books')}{grid(featured)}</section>
-<section class="feature"><div class="wrap split"><a href="{books[13]['url']}#inside">{spread(13)}</a><div><small>Inside Pompeii · History Hunters</small><h2>What’s for lunch in AD 79?</h2><p>Join Lucia in the market. How many different foods can you spot before you turn the page?</p><a class="dark" href="{books[13]['url']}#inside">Look inside Pompeii →</a></div></div></section>
+{signatures()}
+{trials()}
 <section class="wrap block">{heading('Find a gift','/books/?gift=1','Choose by age')}<p>From a first chapter book to a challenge for a seasoned puzzle solver. Pick an age and an interest to see what fits.</p></section>
 <section class="wrap block">{heading('From our studio','/about/','Meet the studio')}<p>We build books around the details kids notice. A clue in a hoofprint. A bakery on a Roman street. A train beneath the pavement.</p><a class="more" href="/reader-list/">Hear about new books →</a></section>''')
 def filters(allbooks=False,world=False):
