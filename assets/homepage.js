@@ -123,6 +123,7 @@
     const slides=all('.missionSlide',home), deck=one('.deck',home), pause=one('#pause',deck);
     let index=0,playing=!motion.matches,hover=false,inView=true,timer,request=0;
     const mission=home.closest('.mission');
+    const sceneInterval=3000;
     function loadSlide(slide){
       all('img[data-src]',slide).forEach(img=>{
         img.src=img.dataset.src;delete img.dataset.src;
@@ -162,7 +163,7 @@
       timer?.cancel();timer=null;clearTimeout(prefetch);
       if(playing&&!navigator.connection?.saveData)prefetch=setTimeout(()=>{
         if(inView&&!document.hidden)loadSlide(slides[wrap(index+1,slides.length)]);
-      },4200);
+      },sceneInterval / 3);
       pause.dataset.playing=String(playing);
       pause.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
       dots.forEach((dot,k)=>{
@@ -170,7 +171,7 @@
         dot.firstChild.style.transform='scaleX('+(k===index&&!playing?1:0)+')';
       });
       if(!playing)return;
-      timer=dots[index].firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:8000,fill:'forwards'});
+      timer=dots[index].firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:sceneInterval,fill:'forwards'});
       timer.onfinish=()=>show(1);
       sync();
     }
@@ -185,20 +186,20 @@
       }
       const still=half(before,left),front=half(before,right),back=half(after,left);
       still.classList.add('fixed');
-      const timing={duration:910,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'};
+      const timing={duration:600,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'};
       const frames=a=>[0,90,180].map(deg=>({transform:'rotateY('+((a-deg)*d)+'deg) skewY('+(deg===90?4*d:0)+'deg)'}));
       front.animate(frames(0),timing);
       back.animate(frames(180),timing).onfinish=()=>{still.remove();front.remove();back.remove()};
       still.animate([{opacity:1,offset:.71},{opacity:0}],timing);
       const cover=one('.jacket',next),outgoing=one('.jacket',old).cloneNode(true);
       outgoing.classList.add('outgoing');cover.before(outgoing);
-      outgoing.animate([{opacity:1},{opacity:0,translate:'5% -5%'}],{duration:340,fill:'forwards'}).onfinish=()=>outgoing.remove();
-      cover.animate([{opacity:0,translate:'-4% 6%'},{opacity:1,translate:'0 0'}],{duration:540,delay:260,fill:'backwards'});
+      outgoing.animate([{opacity:1},{opacity:0,translate:'5% -5%'}],{duration:230,fill:'forwards'}).onfinish=()=>outgoing.remove();
+      cover.animate([{opacity:0,translate:'-4% 6%'},{opacity:1,translate:'0 0'}],{duration:380,delay:170,fill:'backwards'});
       const backdrop=one('.landscape',old).cloneNode(true);
       backdrop.classList.add('outgoing');one('.landscape',next).after(backdrop);
-      backdrop.animate([{opacity:1},{opacity:0}],{duration:720,fill:'forwards'}).onfinish=()=>backdrop.remove();
-      one('.labelrow',next).animate([{opacity:.4,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:420});
-      one('.flourish',next).animate([{opacity:0,translate:'0 10%'},{opacity:1,translate:'0 0'}],{duration:600,delay:260,fill:'backwards'});
+      backdrop.animate([{opacity:1},{opacity:0}],{duration:520,fill:'forwards'}).onfinish=()=>backdrop.remove();
+      one('.labelrow',next).animate([{opacity:.4,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
+      one('.flourish',next).animate([{opacity:0,translate:'0 10%'},{opacity:1,translate:'0 0'}],{duration:410,delay:170,fill:'backwards'});
     }
     async function show(d){
       const id=++request,k=wrap(index+d,slides.length),next=slides[k],old=slides[index];

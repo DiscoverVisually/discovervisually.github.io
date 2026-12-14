@@ -50,7 +50,7 @@ def page(url,title,desc,body,pic=4,detail=False):
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={"living1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"living1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={"living1" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"><script defer src="/assets/homepage.js?v={"living2" if url=="/" else "worlds1" if url=="/books/" else "night1" if detail else "worlds1" if is_world else "discovery2"}"></script>{extra}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">{brand}<nav id="nav">{nav}</nav>{gift}<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button></div></header>
 <main id="main">{body}</main><div role="status" id="notice"></div>
