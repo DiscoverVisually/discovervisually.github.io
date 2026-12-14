@@ -988,64 +988,60 @@
   }
   const missions=one('#missions');
   if(missions){
-    const choices=all('.taskPicker button',missions);
-    function activate(tab){
-      choices.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===tab)));
-      const panel=document.getElementById(tab.getAttribute('aria-controls'));
-      all('.trial',missions).forEach(el=>el.hidden=el!==panel);
-      const art=one('.taskArt',panel),answers=one('.answers',panel),result=one('.verdict',panel);
-      if(art.childElementCount)return;
-      const done=msg=>{
-        result.textContent=msg;
-        panel.classList.add('solved');
-      };
-      if(panel.dataset.task==='cats'){
-        art.innerHTML='<img src="/assets/scenes/3.webp" alt="An orange kitten playing with a feather, a gray striped kitten reaching up and a black and white kitten in a box.">';
-        ['Orange','Gray','Black & white'].forEach((name,i)=>{
-          const btn=document.createElement('button');
-          btn.textContent=name;
-          btn.onclick=()=>{
-            if(i===1){
-              done('Case solved! Only the gray kitten fits both clues.');
-              btn.classList.add('correct');
-              all('button',answers).forEach(b=>b.disabled=true);
-            }else result.textContent=i?'Look again. This kitten is in the box.':'Check the feather by the orange kitten’s paw.';
-          };
-          answers.append(btn);
-        });
-      }else if(panel.dataset.task==='market'){
-        art.innerHTML='<div class="bazaar"><img src="/assets/pompeii-interior-street.960.webp" alt="A street market in Pompeii"></div>';
-        let found=0;
-        for(const [name,x,y] of [['Donkey',47,67],['Bread',13,64],['Fruit',32,75]]){
-          const btn=document.createElement('button');
-          btn.style.left=x+'%';btn.style.top=y+'%';
-          btn.setAttribute('aria-label',name);
-          btn.onclick=()=>{
-            btn.disabled=true;btn.textContent='✓';
-            result.textContent=name+' found! '+(++found)+' of 3';
-            if(found===3)done('All three found! Follow Lucia through the city.');
-          };
-          one('.bazaar',art).append(btn);
-        }
-        art.onclick=e=>{if(found<3&&!e.target.closest('button'))result.textContent='Look near the stalls on the left and the cart in the middle.'};
-      }else{
-        art.innerHTML='<div class="compare">'+watch(false)+watch(true)+'</div><input aria-label="Slide left to reveal the gears" type="range" min="0" max="100" value="82">';
-        const slider=one('input',art);
-        slider.oninput=()=>{
-          art.style.setProperty('--divider',slider.value+'%');
-          if(+slider.value<=12)done('All four gears revealed! The smallest is at the top right.');
-        };
-        slider.oninput();
+    const pages=one('.casePages'),links=all('a',pages),tools=one('.caseTools',missions);
+    const zoom=one('#caseZoom'),view=one('.paperView',zoom);
+    let active=0,large=false;
+    const mobileCase=matchMedia('(max-width:620px)');
+    function selectPage(i){
+      active=Math.min(1,Math.max(0,i));
+      links.forEach((a,n)=>a.hidden=mobileCase.matches&&active!==n);
+      all('.caseTools',missions).forEach(bar=>{
+        all('button',bar).slice(0,2).forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===active)));
+      });
+      if(zoom.open){
+        view.replaceChildren(one('img',links[active]).cloneNode());
+        view.scrollTo(0,0);
       }
     }
-    choices.forEach(btn=>btn.onclick=()=>activate(btn));
-    missions.hidden=false;
-    if('IntersectionObserver' in window){
-      const lazy=new IntersectionObserver(([entry])=>{
-        if(entry.isIntersecting){activate(one('[aria-pressed=true]',missions));lazy.disconnect()}
-      },{rootMargin:'450px'});
-      lazy.observe(missions);
-    }else activate(choices[0]);
+    function enlarge(i){
+      large=false;view.classList.remove('large');
+      one('.caseTools button:nth-child(3)',zoom).textContent='Zoom +';
+      zoom.showModal();selectPage(i);
+    }
+    links.forEach((link,i)=>link.onclick=e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+      e.preventDefault();enlarge(i);
+    });
+    tools.hidden=false;
+    all('.caseTools',missions).forEach(bar=>{
+      const [clues,map,size,close]=all('button',bar);
+      clues.onclick=()=>selectPage(0);
+      map.onclick=()=>selectPage(1);
+      size.onclick=()=>{
+        if(!zoom.open){enlarge(active);return}
+        large=!large;
+        view.classList.toggle('large',large);
+        size.textContent=large?'Zoom −':'Zoom +';
+        view.scrollTo(0,0);
+      };
+      if(close)close.onclick=()=>zoom.close();
+    });
+    mobileCase.addEventListener('change',()=>selectPage(active));
+    swipe(pages,d=>{if(mobileCase.matches)selectPage(active+d)});
+    swipe(view,d=>{if(!large)selectPage(active+d)});
+    arrows(zoom,d=>{if(!large)selectPage(active+d)});
+    selectPage(0);
+    const quiz=one('.caseQuiz'),suspects=all('button',quiz);
+    quiz.hidden=false;
+    const hints=['Katy was in the Living Room. Which guest could be in the Tea Corner?','Tango was at D3, outside the Tea Corner. Cross out row D and column 3.','Case solved! Luna was at A5. There are 26 more cases in the book.','Check the squares around the red ribbon. Which one is still free after placing Tango?'];
+    suspects.forEach((btn,i)=>btn.onclick=()=>{
+      one('[role=status]',quiz).textContent=hints[i];
+      if(i===2){
+        btn.classList.add('correct');
+        suspects.forEach(b=>b.disabled=true);
+        one('details',quiz).hidden=false;
+      }
+    });
   }
   const game=one('[data-play]');
   if(game){

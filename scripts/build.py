@@ -50,7 +50,7 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- revision="series1" if url=="/" else "paths1"
+ revision="teacup1" if url=="/" else "paths1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
@@ -137,20 +137,22 @@ def signatures():
  <div class="trilogy">{''.join(panels)}</div></section>'''
 
 def trials():
- prompts=[
-  (3,'Cat Hotel','Who hid the key?','The kitten who hid the key has stripes. It wasn’t playing with the feather or hiding in the box. Which kitten was it?'),
-  (13,'Pompeii','Market day in Pompeii','Lucia needs three things for her trip. Tap the donkey, the loaves of bread and the basket of red fruit.'),
-  (4,'Inside a watch','What makes it tick?','Drag the slider to the left until you can see all four gears. Can you spot the smallest one?')]
- controls=''.join(f'<button aria-pressed="{str(not n).lower()}" aria-controls="trial-{i}">{label}</button>' for n,(i,label,*_) in enumerate(prompts))
- panels=''
- for i,label,title,clue in prompts:
-  b=books[i]
-  panels+=f'''<div class="trial" id="trial-{i}" data-task="{activities[i]}" {'hidden' if i!=3 else ''}>
-   <div class="taskArt"></div><div class="brief"><small>{esc(b['series'])} · Web exclusive</small>
-   <h3>{title}</h3><p>{clue}</p><div class="answers"></div>
-   <div class="verdict" role="status"></div><a class="toBook" href="{b['url']}"><img loading="lazy" src="/assets/minis/{i}.webp" alt=""><span>{esc(b['title'])}<strong>Explore the book →</strong></span></a></div></div>'''
- return f'''<section id="missions" hidden><div class="wrap block"><div class="sectionhead"><h2>Try a <em>mission.</em></h2>
- <div role="group" aria-label="Choose a mission" class="taskPicker">{controls}</div></div>{panels}</div></section>'''
+ b=books[3]
+ pages=''.join(f'<a href="/assets/pages/cat-hotel-case1-{n}.webp" aria-label="Enlarge {label}"><img width="1103" height="1665" loading="lazy" decoding="async" src="/assets/pages/cat-hotel-case1-{n}.webp" alt="{label}"></a>' for n,label in [(8,'Case 1, The Push-Off. Story, suspects and four clues.'),(9,'Lobby map. The teacup is in the Tea Corner at B4.')])
+ choices=''.join(f'<button>{name}</button>' for name in ['Katy','Tango','Luna','Pickles'])
+ return f'''<section id="missions" aria-labelledby="caseTitle"><div class="wrap block">
+ <div class="caseTitle"><small>From the pages of SudoWHO? · Case 01 / 27</small><h2 id="caseTitle">Try a <em>mission.</em></h2></div>
+ <div class="caseSpread"><div class="casePages">{pages}</div><div class="caseTools" hidden><button aria-pressed="true">Clues</button><button aria-pressed="false">Map</button><button>Zoom +</button></div></div>
+ <div class="caseBrief"><small>Grand Whiskers Hotel</small><h3>Who knocked over the teacup?</h3>
+ <p>Place the four guests in your mind. Each row and column holds exactly one guest or the teacup. Other objects don’t count. Only the culprit shares the Tea Corner with the teacup.</p>
+ <details><summary>Read the clues and map as text</summary><ol>
+ <li>Tango was at the fountain (D3).</li><li>Pickles was next to the red ribbon (E2).</li><li>Katy was in the Living Room (C1, C2, D1 or D2).</li><li>Luna was next to the camera (B5).</li></ol>
+ <p>The map has rows A–E and columns 1–5. The Tea Corner covers A4, A5, B4 and B5. The teacup is at B4. “Next to” means one square up, down, left or right, even across a wall.</p></details>
+ <div class="caseQuiz" hidden><strong>Choose a suspect</strong><div class="suspects">{choices}</div><div role="status"></div>
+ <details hidden><summary>See the solution</summary><p>Tango takes D3. That leaves only E1 next to the ribbon for Pickles. With row D and column 1 taken, Katy must be at C2. Luna can’t be at C5 because Katy has row C. That puts Luna at A5, in the Tea Corner!</p></details></div>
+ <div class="caseBook"><a href="{b['url']}">{img(3)}<span>{esc(b['title'])}<strong>Explore the book →</strong></span></a>{buy(3,'mission')}</div></div>
+ <dialog id="caseZoom" aria-label="The Push-Off, pages 8 and 9"><div class="caseTools"><button>Clues</button><button>Map</button><button>Zoom +</button><button aria-label="Close preview">✕</button></div><div class="paperView" tabindex="0"></div></dialog>
+ </div></section>'''
 
 def showcase(i):
  b=books[i]

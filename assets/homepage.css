@@ -974,33 +974,47 @@ footer .brand{font-size:16px}
  .signature h3{font-size:29px}
  .volumes{height:min(37%,43vw)}
 }
-/* Interactive samples */
-#missions{background:#e2efe9}
-#missions .block{border:0}
-.taskPicker,.answers{display:flex;flex-wrap:wrap;gap:7px}
-.taskPicker button,.answers button{font-weight:800;font-size:14px;border:1px solid #18514f55;padding:11px 17px;border-radius:30px}
-.taskPicker [aria-pressed=true],.answers .correct,.answers button:enabled:hover{background:var(--ink);color:white}
-.trial{display:grid;grid-template-columns:52% 1fr;gap:5%;align-items:center}
-.taskArt{position:relative;aspect-ratio:1.54;border-radius:20px;overflow:hidden;background:radial-gradient(#43847c,#063e43)}
-.taskArt>img,.bazaar img{width:100%;height:100%;object-fit:cover}
-.bazaar{position:absolute;width:146%;height:146%;left:-3%;top:-43%}
-.bazaar button{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
-.bazaar button:disabled{background:#ffd163df;font-size:28px;color:#073937;opacity:1}
-.taskArt .compare{width:81%;margin:auto}
-.taskArt input{position:absolute;bottom:1%;width:80%;left:10%;height:42px;accent-color:#ffc349;cursor:ew-resize;margin:0}
-.brief h3{font-size:clamp(30px,3vw,49px);margin-top:12px}
-.brief p{margin:14px 0 18px}
-.verdict{font-weight:800;font-size:15px;margin-top:14px}
-.toBook{display:flex;align-items:center;gap:14px;border-top:1px solid #004e5933;padding-top:16px;margin-top:20px;font-size:14px}
-.toBook img{height:66px;box-shadow:0 4px 8px #0003}
-.toBook strong{display:block;font-size:16px;margin-top:4px}
-.toBook:hover strong{text-decoration:underline}
-.solved .toBook strong{background:#ffc54e;color:#053941;padding:8px 14px;border-radius:8px;width:fit-content}
-@media(max-width:820px){
- #missions .sectionhead{flex-direction:column;align-items:start;gap:19px}
- .trial{grid-template-columns:1fr;gap:18px}
- .taskPicker button,.answers button{font-size:clamp(12px,3.35vw,15px);padding:10px clamp(8px,2.5vw,16px);min-height:44px}
- .brief p{font-size:16px}
- .taskArt input{bottom:0;height:34px}
-}
 @media(prefers-reduced-motion:reduce){.signature,.setting,.volumes img{transition:none}}
+
+/* The Push-Off · manuscript pp. 8–9 */
+#missions{background:radial-gradient(ellipse at 18% 44%,#fff5cd,transparent 58%),#f7e8d4}
+#missions .block{display:grid;grid-template-columns:58% 1fr;column-gap:5%;align-items:center;border:0}
+.caseTitle{grid-column:1/-1}
+.caseTitle small,.caseBrief small{color:#805025}
+.caseTitle h2{margin-top:8px}
+.casePages{display:flex;position:relative;box-shadow:0 24px 28px -16px #56341266,0 6px 0 -2px #fff,0 9px 0 -3px #c2ac8a;background:white;border-radius:7px}
+.casePages a{flex:1;cursor:zoom-in}
+.casePages img{width:100%;height:auto;border-radius:6px}
+.casePages:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,#3519090c 49%,#30150737 50%,#3519090a 51%,transparent 54%)}
+.caseTools,.suspects{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.caseTools{justify-content:center;margin-top:22px}
+.caseTools button,.suspects button{padding:9px 15px;min-height:44px;background:#fffaf0;border:1px solid #004e5944;border-radius:30px;font-weight:800;font-size:14px}
+.caseTools button[aria-pressed=true],.suspects .correct,.suspects button:enabled:hover{background:var(--ink);color:white}
+.caseBrief h3{font-size:clamp(30px,2.8vw,48px);margin-top:9px}
+.caseBrief p,.caseBrief ol{font-size:16px;margin:12px 0}
+.caseBrief summary{font-weight:750;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding-block:6px}
+.caseQuiz{margin:18px 0;font-size:15px;font-weight:750}
+.suspects{margin:10px 0}
+.caseBook{border-top:1px solid #004e5933;padding-top:18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.caseBook a:first-child{display:flex;align-items:center;gap:12px;flex:1 1 190px;font-size:14px}
+.caseBook strong{display:block;margin-top:5px}
+.caseBook a:hover strong{text-decoration:underline}
+.caseBook img{height:74px;box-shadow:0 4px 8px #0003}
+.caseBook .buy{font-size:14px;gap:7px;padding:13px 15px}
+#caseZoom[open]{display:flex;flex-direction:column;max-width:1200px;background:#f7e8d4}
+#caseZoom .caseTools{margin:10px 0}
+.paperView{overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}
+.paperView img{width:auto;height:100%;object-fit:contain;margin:auto}
+.paperView.large img{width:max(155%,800px);max-width:none;height:auto}
+@media(min-width:621px){.caseSpread .caseTools button:not(:last-child){display:none}}
+@media(max-width:980px){
+ #missions .block{display:block}
+ .caseBrief{margin:28px auto 0;max-width:650px}
+}
+@media(max-width:620px){
+ .casePages:after{display:none}
+ .casePages{max-width:390px;margin:auto}
+ .caseTools button,.suspects button{padding:9px clamp(8px,2.55vw,14px);font-size:13px}
+ .paperView img{width:100%;height:auto}
+ .caseBook .buy{width:100%}
+}
