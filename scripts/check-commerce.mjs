@@ -73,3 +73,13 @@ const mission = home.split('<section id="missions"')[1].split('</section>')[0];
 const catHotel = books.find(book => book.id === 'sudowho-cat-hotel');
 assert(mission.includes(catHotel.url) && mission.includes(catHotel.amazon));
 for (const page of [8, 9]) assert(mission.includes('/assets/pages/cat-hotel-case1-' + page + '.webp'));
+
+const interests = home.split('id="collections"')[1].split('</section>')[0];
+assert(interests.includes('class="atlas" data-count="6"'));
+assert(interests.includes('class="older"') && interests.includes('data-band="Adult"'));
+for (const [, group, entries] of interests.matchAll(/data-group="(\d+)" data-list="([^"]+)"/g)) {
+ const actual = entries.split(',').map(s => Number(s.split(':')[0])).sort();
+ const expected = books.filter(b => b.categories.includes(group)).map(b => b.num).sort();
+ assert.deepEqual(actual, Array.from(expected), 'Interest group ' + group);
+}
+console.log('Verified homepage interest lists against the book catalogue.');
