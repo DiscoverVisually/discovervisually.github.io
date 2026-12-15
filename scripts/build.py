@@ -50,13 +50,13 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- revision="paper1"
+ css_revision="stock2" if url=="/" else "paper1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={revision}"><script defer src="/assets/homepage.js?v={revision}"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={css_revision}"><script defer src="/assets/homepage.js?v=paper1"></script>{extra}</head>
 <body{' class="publisher"' if url=='/' else ''}><a class="skip" href="#main">Skip to content</a>
 {top}
 <main id="main">{body}</main><div role="status" id="notice"></div>
