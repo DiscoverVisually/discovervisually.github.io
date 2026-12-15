@@ -50,13 +50,13 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- css_revision="stock2" if url=="/" else "paper1"
+ revision="atlas1" if url=="/" else "paper1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/homepage.css?v={css_revision}"><script defer src="/assets/homepage.js?v=paper1"></script>{extra}</head>
+<link rel="stylesheet" href="/assets/homepage.css?v={revision}"><script defer src="/assets/homepage.js?v={revision}"></script>{extra}</head>
 <body{' class="publisher"' if url=='/' else ''}><a class="skip" href="#main">Skip to content</a>
 {top}
 <main id="main">{body}</main><div role="status" id="notice"></div>
@@ -90,9 +90,13 @@ def heading(name,link,label):return f'<div class="sectionhead"><h2>{name}</h2><a
 bands=['6–7','8–10','11–13','14–17']
 def worlds(tag):
  hooks=['For kids who wish they could travel through time.','For kids who take things apart to see how they work.','For kids who always spot the missing clue.','For kids who want to explore every corner of Earth.','For kids who get lost in a good story.','For kids who can’t put their pencils down.','For the older readers on your list.']
+ if tag=='h2':
+  hooks=['Step into a day in the past.','See inside real machines.','Follow the clues. Crack the case.','Explore wild places up close.','Ride into a new adventure.','Pick up a pencil and dive in.','Discover your next read.']
  tabs=''.join(f'<button data-band="{x}" aria-pressed="{str(not x).lower()}">{x or "All ages"}</button>' for x in ['']+bands+['Adult'])
  tiles=[]
  for j,(_,name,_,i,c) in enumerate(groups):
+  if tag=='h2':
+   name={1:'How Things Work',4:'Stories & Adventures'}.get(j,name)
   ids=[i]+[k for k,b in books.items() if k!=i and str(j) in b['categories']]
   data=','.join(f"{k}:{books[k]['age']}" for k in ids)
   tiles.append(f'''<a class="world" data-group="{j}" data-list="{data}" href="{collection(j)}" style="--tone:{c};--world-name:world-{j}">
@@ -101,6 +105,13 @@ def worlds(tag):
   <span class="fan" aria-hidden="true"></span>
   <span class="wcopy"><strong>{name}</strong><span>{hooks[j]}</span></span>
   <span class="go"><b>{len(ids)} books</b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a>''')
+ if tag=='h2':
+  return f'''<section class="wrap block worlds" id="collections"><div class="whead">
+  <h2>What lights them <em>up?</em></h2>
+  <div class="readerPick"><small>Reader age</small><div role="group" aria-label="Reader age" class="bands" hidden>{tabs}</div></div></div>
+  <div class="atlas" data-count="6">{''.join(tiles)}</div>
+  <div class="wend"><a class="older" data-clear href="{collection(6)}"><span>Looking for older readers? </span><b>Teens &amp; Grown-Ups <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2"><path d="M2 14 14 2M3 2h11v11"/></svg></b></a>
+  <output aria-live="polite"></output><a class="more" href="/books/" data-clear>Browse all {len(books)} books →</a></div></section>'''
  return f'''<section class="wrap block worlds" id="collections"><div class="whead"><div><{tag}>What lights them <em>up?</em></{tag}><p>Find a book for the things they can’t stop talking about.</p></div>
  <div role="group" aria-label="Reader age" class="bands" hidden>{tabs}</div></div>
  <div class="atlas">{''.join(tiles)}</div>

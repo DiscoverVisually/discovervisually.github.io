@@ -627,7 +627,7 @@
       let count=0;
       tiles.forEach(tile=>{
         const ids=tile.dataset.list.split(',').map(s=>s.split(':')).filter(([,age])=>matchesAge({age},band)).map(([id])=>id);
-        tile.hidden=!ids.length;
+        tile.hidden=!ids.length||(heroPage&&tile.dataset.group==='6'&&band!=='Adult');
         if(!ids.length)return;
         ids.forEach(id=>total.add(id));
         if(tile.dataset.group!=='6')count++;
@@ -643,6 +643,7 @@
         }));
       });
       one('.atlas').dataset.count=count;
+      if(heroPage)one('.older').hidden=band==='Adult';
       one('.wend output').textContent=band==='Adult'?'Adult readers':band?total.size+' books for ages '+band:'';
     }
     let initial='';
@@ -654,10 +655,14 @@
       entries.forEach(e=>e.target.classList.toggle('awake',e.isIntersecting));
     }):null;
     tiles.forEach(tile=>{
-      observer?.observe(tile);
+      if(!heroPage)observer?.observe(tile);
       tile.onpointermove=e=>{
         if(e.pointerType!=='mouse'||motion.matches)return;
         const r=tile.getBoundingClientRect();
+        if(heroPage){
+          tile.style.setProperty('--light-x',(e.clientX-r.left)+'px');
+          tile.style.setProperty('--light-y',(e.clientY-r.top)+'px');
+        }
         tile.style.setProperty('--dx',((e.clientX-r.left)/r.width-.5)*12+'px');
         tile.style.setProperty('--dy',((e.clientY-r.top)/r.height-.5)*10+'px');
       };
