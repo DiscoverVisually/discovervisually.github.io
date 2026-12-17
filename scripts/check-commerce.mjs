@@ -75,8 +75,9 @@ assert(mission.includes(catHotel.url) && mission.includes(catHotel.amazon));
 for (const page of [8, 9]) assert(mission.includes('/assets/pages/cat-hotel-case1-' + page + '.webp'));
 
 const interests = home.split('id="collections"')[1].split('</section>')[0];
-assert(interests.includes('class="atlas" data-count="6"'));
-assert(interests.includes('class="older"') && interests.includes('data-band="Adult"'));
+assert.deepEqual([...interests.matchAll(/class="bookmark" data-group="(\d+)"/g)].map(m=>m[1]),['2','1','0']);
+assert.equal((interests.match(/data-group=/g)||[]).length,7);
+assert(interests.includes('/collections/older/') && interests.includes('data-band="Adult"'));
 for (const [, group, entries] of interests.matchAll(/data-group="(\d+)" data-list="([^"]+)"/g)) {
  const actual = entries.split(',').map(s => Number(s.split(':')[0])).sort();
  const expected = books.filter(b => b.categories.includes(group)).map(b => b.num).sort();
