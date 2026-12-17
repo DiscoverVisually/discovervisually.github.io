@@ -25,7 +25,7 @@ Edit scripts/reader_guides.txt to change a book’s search title, summary, famil
 
 ## Featured books on the homepage
 
-The first lap advances every three seconds, subsequent laps every six. The selected
+The hero advances every three seconds, with eight seconds after a manual selection. Vertical touch scrolling does not disable playback. Explicit pauses and reduced motion take precedence. The selected
 book is retained in browser history. The lens uses the full spread from
 data-original, which must correspond to the displayed preview. To update the
 art, replace the matching assets/living/panorama-{edition number}.webp.

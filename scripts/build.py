@@ -50,9 +50,9 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- revision="studio1" if url=="/about/" else "ribbons1" if url=="/" else "paper1"
+ revision="mobile2"
  path.write_text(f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#fcf9f1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{base}/assets/shares/{pic}.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{base+url}">
 <link rel="icon" href="/assets/mark.png"><link rel="preload" href="/assets/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
@@ -118,7 +118,7 @@ def worlds(tag):
   <div role="group" aria-label="Reader age" class="bands" hidden>{tabs}</div></div>
   <div class="bookmarks">{''.join(tiles[:3])}</div>
   <div class="wend"><output aria-live="polite"></output>
-   <a class="explore" href="/collections/">More to explore <span aria-hidden="true">→</span></a>
+   <button class="moreToggle" hidden aria-expanded="false">More to explore</button><a class="explore" href="/collections/">More to explore <span aria-hidden="true">→</span></a>
    {''.join(tiles[3:])}
    <a href="/books/" data-clear>All books →</a></div></section>'''
  return f'''<section class="wrap block worlds" id="collections"><div class="whead"><div><{tag}>What lights them <em>up?</em></{tag}><p>Find a book for the things they can’t stop talking about.</p></div>
@@ -154,7 +154,7 @@ def signatures():
    <h3>{name}</h3><span>{line}</span><b>Explore {len(series[name])} books <span aria-hidden="true">→</span></b></a>''')
  return f'''<section id="series" class="block wrap">
  {heading('Our <em>signature</em> series','/collections/series/',f'Explore all {len(series)} series')}
- <div class="trilogy">{''.join(panels)}</div></section>'''
+ <div class="seriesNav" hidden><button aria-label="Previous series">←</button><output>01 / 03</output><button aria-label="Next series">→</button></div><div class="trilogy">{''.join(panels)}</div></section>'''
 
 def trials():
  b=books[3]
@@ -165,13 +165,18 @@ def trials():
  <defs><g id="paw" fill="currentColor" stroke="none"><ellipse rx="8" ry="6"/><ellipse cx="-9" cy="-7" rx="2.8" ry="4"/><ellipse cx="-3" cy="-11" rx="2.8" ry="4"/><ellipse cx="4" cy="-11" rx="2.8" ry="4"/><ellipse cx="10" cy="-6" rx="2.8" ry="4"/></g></defs>
  <use href="#paw" transform="translate(24 79) rotate(45)"/><use href="#paw" transform="translate(56 44) rotate(62)"/><use href="#paw" transform="translate(101 53) rotate(90)"/>
  <g stroke-width="3"><circle cx="158" cy="38" r="31"/><circle cx="158" cy="38" r="26" stroke-width="1"/><path d="M140 37q2-14 16-17M180 60l9 9" stroke-linecap="round"/><rect x="181" y="65" rx="4" width="44" height="11" transform="rotate(42 188 70)"/></g></svg><small><span class="fileTab">Case file 01</span> SudoWHO? · Cat Hotel Mysteries</small><h2 id="caseTitle">Try a <em>mission.</em></h2></div>
- <div class="caseSpread"><div class="casePages">{pages}</div><div class="caseTools" hidden><button aria-pressed="true">Clues</button><button aria-pressed="false">Map</button><button>Zoom +</button></div></div>
+ <div class="caseSpread">
+ <div class="caseTools" hidden><button aria-pressed="true">Story</button><button aria-pressed="false">Clues</button><button aria-pressed="false">Map</button><button aria-label="Enlarge page">Zoom +</button></div>
+ <div class="casePages">{pages}</div>
+ <div class="caseNotes" hidden><small>Detective’s notebook</small><h3>Check off each clue</h3>
+ <p>“Next to” means one square up, down, left or right, even across a wall.</p><div></div>
+ <button class="toMap">Check the map →</button></div></div>
  <div class="caseBrief"><small>Grand Whiskers Hotel</small><h3>Who knocked over the teacup?</h3>
  <p>Place the four guests in your mind. Each row and column holds exactly one guest or the teacup. Other objects don’t count. Only the culprit shares the Tea Corner with the teacup.</p>
  <details><summary>Read the clues and map as text</summary><ol>
  <li>Tango was at the fountain (D3).</li><li>Pickles was next to the red ribbon (E2).</li><li>Katy was in the Living Room (C1, C2, D1 or D2).</li><li>Luna was next to the camera (B5).</li></ol>
  <p>The map has rows A–E and columns 1–5. The Tea Corner covers A4, A5, B4 and B5. The teacup is at B4. “Next to” means one square up, down, left or right, even across a wall.</p></details>
- <div class="caseQuiz" hidden><strong>Choose a suspect</strong><div class="suspects">{choices}</div><div role="status"></div><span class="caseStamp" hidden aria-hidden="true">Case solved ✓</span>
+ <div class="caseQuiz" hidden><strong>Choose a suspect</strong><div class="suspects">{choices}</div><div role="status"></div><span class="caseStamp" hidden aria-hidden="true">Case closed! ✓</span>
  <details hidden><summary>See the solution</summary><p>Tango takes D3. That leaves only E1 next to the ribbon for Pickles. With row D and column 1 taken, Katy must be at C2. Luna can’t be at C5 because Katy has row C. That puts Luna at A5, in the Tea Corner!</p></details></div>
  <div class="caseBook" style="--cover-name:cover-3"><a href="{b['url']}">{img(3)}<span>{esc(b['title'])}<strong>Explore the book →</strong></span></a>{buy(3,'mission')}</div></div>
  <dialog id="caseZoom" aria-label="The Push-Off, pages 8 and 9"><div class="caseTools"><button>Clues</button><button>Map</button><button>Zoom +</button><button aria-label="Close preview">✕</button></div><div class="paperView" tabindex="0"></div></dialog>
@@ -185,15 +190,17 @@ def showcase(i):
  first=i==featured[0]
  attr='fetchpriority="high" src' if first else 'data-src'
  art_src=f'/assets/living/panorama-{i}.webp'
+ mobile_src='/assets/cut-open-mining-truck.640.webp' if i==4 else f'/assets/living/mobile/{i}.webp'
+ responsive='srcset' if first else 'data-srcset'
  title=esc(b['title'])
  label='Preview' if i==0 else 'Look inside'
  arrow='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3M5 3h12v12"/></svg>'
  return f'''<div class="missionSlide" {'' if first else 'hidden'} data-num="{i}" data-accent="{accent}" style="--tint:{b['tone']};--cover-name:cover-{i}">
  <div class="heroArt"><a class="gallery" href="{b['url']}" aria-label="View book · {title}" draggable="false">
- <span class="landscape" aria-hidden="true"><img {attr}="{art_src}" alt=""></span>
+ <span class="landscape" aria-hidden="true"><img sizes="(max-width:620px) 100vw, 1100px" {responsive}="/assets/living/mobile/panorama-{i}.webp 680w, {art_src} 1200w" {attr}="{art_src}" alt=""></span>
  <span class="flourish" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
  <span class="jacket"><span class="edge" aria-hidden="true"></span><img {attr}="{b['cover']}" alt="" draggable="false"></span>
- <span class="folio" data-original="{original}"><img {attr}="{src}" alt="" draggable="false"><span class="paperDepth" aria-hidden="true"></span><span class="lens" aria-hidden="true"></span></span>
+ <span class="folio" data-original="{original}"><img sizes="(max-width:620px) 76vw, 900px" {responsive}="{mobile_src} {640 if i==4 else 680}w, {src} {960 if i==4 else 850 if i==0 else 1080}w" {attr}="{src}" alt="" draggable="false"><span class="paperDepth" aria-hidden="true"></span><span class="lens" aria-hidden="true"></span></span>
  </a><a class="inspect" href="{b['url']}#inside" aria-label="{label} · {title}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg>{label}</a></div>
  <div class="labelrow"><a href="{b['url']}"><small>{b['audience']} · {kind}</small><h2>{title}</h2><span>{hook}</span></a>{buy(i,'home').replace('<span>↗</span>',arrow)}</div></div>'''
 page('/','Screen Off. Mission On. Illustrated books for curious kids','Explore visual history, science, stories and logic puzzles from an independent children’s publisher.',f'''
