@@ -50,7 +50,7 @@ def page(url,title,desc,body,pic=4,detail=False):
   extra+='<script id="library" type="application/json">'+json.dumps(shelf,ensure_ascii=False)+'</script>'
  if url=='/books/' or detail or 'id="filters"' in body:
   extra+='<script id="library" type="application/json">'+json.dumps(list(books.values()) if not detail else [b],ensure_ascii=False)+'</script>'
- revision="atlas1" if url=="/" else "paper1"
+ revision="studio1" if url=="/about/" else "atlas1" if url=="/" else "paper1"
  path.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | Discover Visually</title><link rel="canonical" href="{base+url}"><meta name="description" content="{esc(desc)}">
@@ -266,7 +266,48 @@ for i,b in books.items():
  <aside hidden>{img(i)}<strong>{name}</strong>{buy(i,'mobile')}</aside></div>''',i,True)
 def info(url,title,desc,html):
  page(url,title,desc,f'<article class="wrap block prose"><small>Discover Visually</small><h1>{title}</h1><p>{desc}</p>{html}</article>')
-info('/about/','Our studio','Discover Visually is an independent publisher of illustrated books for curious kids and the people who read with them.',f'''{spread(4)}<h2 id="approach">Start with a question.</h2><p>How does a truck carry a mountain of rock? A cutaway lets a reader follow the answer from the engine to the wheels. In a history book, the way in might be a shopping list from a market in Pompeii.</p><h2>Meet our books.</h2><p>Cole Walker brings young readers into the past through stories, maps and decisions. Discover Visually explores science, nature and the logic behind a good mystery.</p><a class="dark" href="/books/">Explore the books →</a><p>Write to us at {contact}.</p>''')
+def studio():
+ examples=[
+  (13,'History','/assets/pompeii-interior-food.960.webp','A Pompeii food counter with jars set into the stone and a menu of Roman dishes','What’s for lunch in AD 79?','It’s easy to picture the eruption. It takes a little more imagination to picture an ordinary afternoon. So we put you at a food counter with a few coins to spend. Flatbread, olives, or a bowl of soup?'),
+  (4,'Cutaways','/assets/cut-open-subway.960.webp','A cutaway following the stairs from a city street to the subway tracks and pumps below','How far down can you go?','Start on the sidewalk. Follow the escalator down to the platform, then look beneath the tracks. There’s a pump down there. Once you spot it, you might start wondering where the rain goes.'),
+  (3,'Mysteries','/assets/pages/cat-hotel-case1-9.webp','The colorful lobby map from the first Cat Hotel mystery','Why is there a ribbon on the floor?','It looks like a bit of decoration. Then you read Pickles’s clue and that little red ribbon becomes the most important thing in the lobby. We love giving a sharp-eyed reader that moment.')]
+ tabs=''.join(f'<input type="radio" name="studio-page" id="proof-{i}" aria-controls="sample-{i}" {"checked" if n==0 else ""}><label for="proof-{i}">{topic}</label>' for n,(i,topic,*_) in enumerate(examples))
+ panels=[]
+ for n,(i,topic,src,alt,headline,note) in enumerate(examples):
+  b=books[i]
+  visual=f'<img loading="lazy" src="{src}" alt="{esc(alt)}">'
+  if i==3:visual='<img loading="lazy" src="/assets/pages/cat-hotel-case1-8.webp" alt="The Push-Off, four suspects and their clues">'+visual
+  panels.append(f'''<div class="proofSheet" id="sample-{i}">
+   <a class="openProof" href="{b['url']}#inside" aria-label="Look inside {esc(b['title'])}">{visual}</a>
+   <div><small>0{n+1} &nbsp; / &nbsp; {esc(b['title'])}</small><h3>{headline}</h3><p>{note}</p>
+   <a class="more" href="{b['url']}">Explore the book →</a></div></div>''')
+ return f'''<article class="imprint">
+ <section class="worktable"><div class="wrap">
+ <div class="welcome"><small><i></i> Discover Visually &nbsp; / &nbsp; Our studio</small>
+ <h1>For the kid <br>who says,<br><em>“Wait, look!”</em></h1>
+ <p>We’re Discover Visually, an independent children’s publisher. We make illustrated books for that moment when a child turns the page back to show you something you missed.</p>
+ <a href="#approach">Meet the people behind the pages <span aria-hidden="true">↓</span></a></div>
+ <div class="prints">
+ <div class="underPrint" aria-hidden="true"><img src="/assets/cut-open-jet-engine.640.webp" alt=""></div>
+ <a class="artPrint" href="{books[0]['url']}"><img fetchpriority="high" src="/assets/studio/0-1.webp" alt="Nell stitching a leather mail carrier by lamplight">
+ <span>The Girl Who Rode the Pony Express <b aria-hidden="true">↗︎</b></span></a>
+ <div class="chips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="pencil" aria-hidden="true"></div>
+ </div></div></section>
+ <section class="wrap makers" id="approach">
+ <div><small>Who we are</small><h2>A small team.<br><em>Big feelings</em> about<br> little details.</h2></div>
+ <div><p>Our team includes a high school history teacher, a high school art teacher, and a few more of us who can happily lose an afternoon to a single page.</p>
+ <p>Take the lunch counter in our book about Pompeii. What could a child buy there? Where would the afternoon light fall? And how do we fit in a bowl of olives without covering up the coins?</p>
+ <p>We put our hearts into these books because we remember what it felt like to be the kid who kept going back to the same picture.</p></div></section>
+ <section class="proofs"><div class="wrap"><h2>Look a little <em>closer.</em></h2>
+ <fieldset><legend>Choose a page from our books</legend>{tabs}{''.join(panels)}</fieldset></div></section>
+ <section class="farewell wrap"><img loading="lazy" width="54" height="54" src="/assets/mark.webp" alt="">
+ <h2>We hope you love <em>our books.</em></h2>
+ <p>What did your child notice first? We’d love to hear which page they keep coming back to, or what they’d like us to explore next.</p>
+ <div class="signoff">With love from the Discover Visually team</div>
+ <div class="actions"><a class="dark" href="/books/">Explore our books <span>→</span></a><a class="more" href="mailto:hello@discovervisually.com">Write to the studio</a></div></section>
+ </article>'''
+page('/about/','Our studio','Meet the people behind Discover Visually, an independent children’s publisher making illustrated history, science and mystery books for curious kids.',studio(),0)
 info('/reader-list/','The reader list','Occasional notes for grown-ups about new books and sample pages.',f'''<form action="https://formsubmit.co/hello@discovervisually.com" method="POST"><input type="hidden" name="_next" value="{base}/reader-list/?joined=1"><input type="hidden" name="_subject" value="New Discover Visually Reader List signup"><label>Email address<input name="email" type="email" autocomplete="email" required></label><button class="dark">Join the list →</button></form><p>By joining, you agree to receive book news. You can unsubscribe by email at any time. <a class="more" href="/privacy/">Privacy</a></p>''')
 info('/privacy/','Privacy','We use anonymous session counters to understand book views, sample browsing and Amazon clicks on this device.',f'''<p>These counts stay in the current browser session. They contain book and button information and are not sent to an analytics service. Age preferences last for this tab. The last six book visits are stored on this device until you clear history in the recent books section. A shared wishlist link contains the selected book numbers and anyone with that link can see the list. Saved books and your catalogue layout are kept in this browser until you remove them or clear site data.</p><h2>Reader list</h2><p>FormSubmit forwards your email to us if you subscribe. We use it only for book news. To unsubscribe or request deletion, email {contact}.</p><h2>Other services</h2><p>GitHub Pages may process technical data such as IP addresses and request logs for hosting and security. Amazon links open in a new tab. Your activity there is subject to Amazon’s terms and privacy policy.</p>''')
 info('/404.html','Page not found','This page may have moved.','<a class="dark" href="/books/">Explore all books →</a>')
